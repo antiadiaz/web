@@ -8,13 +8,15 @@ import { initAbout } from './about.js';
 import { initContact, initLegalModal } from './contact.js';
 import { initWriting } from './writing.js';
 import { initIllustration } from './illustration.js';
+import { initLightboxRouter } from './lightbox.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  initNavigation();
+  const navigation = initNavigation();
   initHero();
   initAbout();
   initContact();
   initLegalModal();
   initWriting();
   initIllustration();
+  initLightboxRouter(navigation);
 });

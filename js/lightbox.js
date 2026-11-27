@@ -32,6 +32,15 @@ let sheetTechRow = null;
 let sheetTechList = null;
 let sheetLink = null;
 
+let lightboxIllus = null;
+let illusSketches = null;
+let illusKicker = null;
+let illusTitle = null;
+let illusMedia = null;
+let illusSections = null;
+let illusDesc = null;
+let illusLink = null;
+
 let cardTooltip = null;
 
 let lastTrigger = null;
@@ -41,7 +50,13 @@ let activeSlideIndex = 0;
 let currentCollectionCards = [];
 let activeCardIndex = 0;
 let fadeTimer = null;
+let closeTimer = null;
+let protectionRestoreTimer = null;
 let slideToken = 0;
+let activeCardSlug = '';
+let activeCardSpace = '';
+let routerNavigation = null;
+let routerBound = false;
 
 let hoveredCard = null;
 let hoveredOwnerScope = null;
@@ -56,6 +71,94 @@ let lastPointerX = -9999;
 let lastPointerY = -9999;
 
 const registeredGroups = [];
+const cardEntries = [];
+
+function slugifyCaption(text) {
+  return String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, 'y')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function getCardSlug(card) {
+  if (!card) return '';
+  const explicit = (card.getAttribute('data-slug') || '').trim().toLowerCase();
+  if (explicit) return explicit;
+  return slugifyCaption(card.getAttribute('data-caption') || '');
+}
+
+function getCardSpace(card, scopeEl = null) {
+  const spaceEl =
+    (scopeEl && typeof scopeEl.closest === 'function' ? scopeEl.closest('[data-space]') : null) ||
+    (card && typeof card.closest === 'function' ? card.closest('[data-space]') : null);
+  return spaceEl ? spaceEl.getAttribute('data-space') || 'home' : 'home';
+}
+
+function buildProjectUrl(space, slug = '') {
+  const hash = slug ? `#${slug}` : '';
+  if (routerNavigation && typeof routerNavigation.buildSpaceUrl === 'function') {
+    return routerNavigation.buildSpaceUrl(space, hash);
+  }
+  const cleaned = window.location.pathname
+    .replace(/\/(writing|illustration)(?:\.html)?\/?$/i, '/')
+    .replace(/\/index\.html$/i, '/');
+  const basePath = cleaned.endsWith('/') ? cleaned : `${cleaned}/`;
+  if (space === 'writing' || space === 'illustration') {
+    return `${basePath}${space}${hash}`;
+  }
+  return `${basePath}${hash}`;
+}
+
+function syncUrlForCard(card, scopeEl = null, { updateUrl = true, replace = false } = {}) {
+  const slug = getCardSlug(card);
+  const space = getCardSpace(card, scopeEl);
+  const title = (card.getAttribute('data-caption') || '').trim();
+
+  activeCardSlug = slug;
+  activeCardSpace = space;
+
+  if (title) {
+    document.title = `${title} — Antía Díaz`;
+  }
+
+  if (updateUrl && slug) {
+    const nextUrl = buildProjectUrl(space, slug);
+    const currentUrl = `${window.location.pathname}${window.location.hash}`;
+    if (currentUrl !== nextUrl) {
+      if (replace) {
+        history.replaceState({ projectSlug: slug, space }, '', nextUrl);
+      } else {
+        history.pushState({ projectSlug: slug, space }, '', nextUrl);
+      }
+    }
+  }
+}
+
+function restoreUrlAndTitle({ updateUrl = true } = {}) {
+  const space =
+    activeCardSpace ||
+    (routerNavigation && typeof routerNavigation.getActiveSpace === 'function'
+      ? routerNavigation.getActiveSpace()
+      : 'home');
+
+  if (routerNavigation && typeof routerNavigation.getSpaceTitle === 'function') {
+    document.title = routerNavigation.getSpaceTitle(space);
+  }
+
+  if (updateUrl && activeCardSlug) {
+    const baseUrl = buildProjectUrl(space, '');
+    const currentUrl = `${window.location.pathname}${window.location.hash}`;
+    if (currentUrl !== baseUrl) {
+      history.pushState(null, '', baseUrl);
+    }
+  }
+
+  activeCardSlug = '';
+  activeCardSpace = '';
+}
 
 function ensureDOMRefs() {
   if (lightbox) return;
@@ -81,6 +184,15 @@ function ensureDOMRefs() {
   sheetTechRow = document.getElementById('hero-lightbox-tech-row');
   sheetTechList = document.getElementById('hero-lightbox-sheet-tech');
   sheetLink = document.getElementById('hero-lightbox-sheet-link');
+
+  lightboxIllus = document.getElementById('hero-lightbox-illus');
+  illusSketches = document.getElementById('hero-lightbox-illus-sketches');
+  illusKicker = document.getElementById('hero-lightbox-illus-kicker');
+  illusTitle = document.getElementById('hero-lightbox-illus-title');
+  illusMedia = document.getElementById('hero-lightbox-illus-media');
+  illusSections = document.getElementById('hero-lightbox-illus-sections');
+  illusDesc = document.getElementById('hero-lightbox-illus-desc');
+  illusLink = document.getElementById('hero-lightbox-illus-link');
 
   cardTooltip = document.getElementById('hero-card-tooltip');
 }
@@ -269,10 +381,41 @@ function renderEditorialTitle(targetEl, rawTitle) {
   targetEl.appendChild(serifSpan);
 }
 
+function getCardSketches(card) {
+  const rawSketches = card.getAttribute('data-sketches');
+  if (!rawSketches) return [];
+  try {
+    const parsed = JSON.parse(rawSketches);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((item) => {
+          if (typeof item === 'string') {
+            return { src: item, pos: 'right-bleed' };
+          }
+          if (item && item.src) {
+            return {
+              src: item.src,
+              pos: item.pos || 'right-bleed',
+              variant: item.variant || '',
+              opacity: item.opacity,
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
 function syncSheetHeaderScrollState() {
-  if (!lightbox || !sheetHeader) return;
-  const hasBg = currentMode === 'slides' && lightbox.scrollTop > 16;
-  sheetHeader.classList.toggle('has-bg', hasBg);
+  if (!lightbox) return;
+  const scrolled = lightbox.scrollTop > 16;
+  if (sheetHeader) {
+    sheetHeader.classList.toggle('has-bg', currentMode === 'slides' && scrolled);
+  }
 }
 
 function populateProjectSheet(card, slides) {
@@ -366,6 +509,231 @@ function populateProjectSheet(card, slides) {
   }
 }
 
+function populateIllustrationSheet(card, slides) {
+  if (!lightboxIllus) return;
+
+  const title = card.getAttribute('data-caption') || '';
+  const kicker = card.getAttribute('data-kicker') || '';
+  const desc = card.getAttribute('data-desc') || '';
+  const url = card.getAttribute('data-url') || '';
+  const sketches = getCardSketches(card);
+
+  if (illusKicker) {
+    illusKicker.textContent = kicker;
+    illusKicker.hidden = !kicker;
+  }
+
+  renderEditorialTitle(illusTitle, title);
+
+  let seed = 0;
+  for (let i = 0; i < title.length; i += 1) {
+    seed = (seed * 31 + title.charCodeAt(i)) % 997;
+  }
+
+  function renderParagraphsInto(targetEl, rawText) {
+    if (!targetEl) return 0;
+    targetEl.textContent = '';
+    const paragraphs = String(rawText || '')
+      .split(/\r?\n\s*\r?\n/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+    paragraphs.forEach((text) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      targetEl.appendChild(p);
+    });
+    return paragraphs.length;
+  }
+
+  function renderCollageInto(container, pieceSlides, sectionOffset = 0) {
+    if (!container) return;
+    container.textContent = '';
+    const isSingle = pieceSlides.length <= 1;
+    container.classList.toggle('hero-lightbox__illus-collage--single', isSingle);
+
+    const singleVariants = [
+      { w: '56%', mt: '12px', ml: '0%', mr: '0%', z: 2 },
+      { w: '54%', mt: '16px', ml: '36%', mr: '10%', z: 2 },
+      { w: '58%', mt: '8px', ml: '42%', mr: '0%', z: 2 },
+      { w: '56%', mt: '14px', ml: '9%', mr: '35%', z: 2 },
+    ];
+
+    const multiVariantSets = [
+      [
+        { w: '42%', mt: '16px', ml: '0%', mr: '0%', z: 1 },
+        { w: '44%', mt: '62px', ml: '9%', mr: '5%', z: 2 },
+        { w: '50%', mt: '24px', ml: '25%', mr: '25%', z: 3 },
+        { w: '45%', mt: '20px', ml: '6%', mr: '0%', z: 2 },
+        { w: '42%', mt: '-8px', ml: '7%', mr: '0%', z: 3 },
+      ],
+      [
+        { w: '40%', mt: '58px', ml: '6%', mr: '0%', z: 1 },
+        { w: '46%', mt: '0px', ml: '8%', mr: '0%', z: 2 },
+        { w: '52%', mt: '24px', ml: '0%', mr: '48%', z: 3 },
+        { w: '44%', mt: '18px', ml: '10%', mr: '0%', z: 2 },
+        { w: '46%', mt: '4px', ml: '0%', mr: '0%', z: 3 },
+      ],
+      [
+        { w: '44%', mt: '0px', ml: '0%', mr: '0%', z: 1 },
+        { w: '41%', mt: '68px', ml: '15%', mr: '0%', z: 2 },
+        { w: '48%', mt: '28px', ml: '18%', mr: '34%', z: 3 },
+        { w: '46%', mt: '16px', ml: '0%', mr: '8%', z: 2 },
+        { w: '43%', mt: '48px', ml: '3%', mr: '0%', z: 3 },
+      ],
+    ];
+
+    const presets = isSingle
+      ? singleVariants
+      : multiVariantSets[(seed + sectionOffset) % multiVariantSets.length];
+
+    const buildPieceFigure = (slide, index) => {
+      const preset = isSingle
+        ? singleVariants[(seed + sectionOffset) % singleVariants.length]
+        : presets[index % presets.length];
+      const figure = document.createElement('figure');
+      const classes = ['hero-lightbox__illus-piece'];
+      if (slide.hero) classes.push('hero-lightbox__illus-piece--hero');
+      if (slide.center) classes.push('hero-lightbox__illus-piece--center');
+      figure.className = classes.join(' ');
+      figure.style.setProperty('--illus-w', slide.w || preset.w);
+      if (slide.mw) {
+        figure.style.setProperty('--illus-mw', slide.mw);
+      }
+      figure.style.setProperty('--illus-mt', slide.mt || preset.mt);
+      figure.style.setProperty('--illus-ml', slide.ml || preset.ml);
+      figure.style.setProperty('--illus-mr', slide.mr || preset.mr);
+      figure.style.setProperty('--illus-z', String(slide.z ?? preset.z));
+
+      const img = document.createElement('img');
+      if (slide.cutout) {
+        img.className = 'hero-lightbox__illus-img hero-lightbox__illus-img--cutout';
+      } else if (slide.flat) {
+        img.className = 'hero-lightbox__illus-img hero-lightbox__illus-img--flat';
+      } else {
+        img.className = 'hero-lightbox__illus-img';
+      }
+      img.src = slide.src;
+      img.alt =
+        slide.alt ||
+        (slide.label && slide.label !== title
+          ? `${title} — ${slide.label}`
+          : `${title}${pieceSlides.length > 1 ? ` (${index + 1})` : ''}`);
+      img.draggable = false;
+      img.loading = sectionOffset === 0 && index === 0 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      figure.appendChild(img);
+
+      return figure;
+    };
+
+    let activeRowKey = null;
+    let activeRowEl = null;
+
+    pieceSlides.forEach((slide, index) => {
+      const figure = buildPieceFigure(slide, index);
+      if (slide.row) {
+        if (activeRowKey !== slide.row || !activeRowEl) {
+          activeRowEl = document.createElement('div');
+          activeRowEl.className = 'hero-lightbox__illus-row';
+          container.appendChild(activeRowEl);
+          activeRowKey = slide.row;
+        }
+        activeRowEl.appendChild(figure);
+      } else {
+        activeRowKey = null;
+        activeRowEl = null;
+        container.appendChild(figure);
+      }
+    });
+  }
+
+  renderParagraphsInto(illusDesc, desc);
+  if (illusDesc) {
+    illusDesc.hidden = illusDesc.childElementCount === 0;
+  }
+
+  if (illusLink) {
+    if (url) {
+      illusLink.href = url;
+      illusLink.hidden = false;
+    } else {
+      illusLink.removeAttribute('href');
+      illusLink.hidden = true;
+    }
+  }
+
+  if (illusSketches) {
+    illusSketches.textContent = '';
+    sketches.forEach((sketch) => {
+      const img = document.createElement('img');
+      const variantClass = sketch.variant
+        ? ` hero-lightbox__illus-sketch--${sketch.variant}`
+        : '';
+      img.className = `hero-lightbox__illus-sketch hero-lightbox__illus-sketch--${sketch.pos}${variantClass}`;
+      img.src = sketch.src;
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      if (sketch.opacity !== undefined && sketch.opacity !== null) {
+        img.style.opacity = String(sketch.opacity);
+      }
+      illusSketches.appendChild(img);
+    });
+  }
+
+  if (illusMedia) {
+    renderCollageInto(illusMedia, slides, 0);
+  }
+
+  if (illusSections) {
+    illusSections.textContent = '';
+    let extraSections = [];
+    const rawSections = card.getAttribute('data-sections');
+    if (rawSections) {
+      try {
+        const parsed = JSON.parse(rawSections);
+        if (Array.isArray(parsed)) {
+          extraSections = parsed;
+        }
+      } catch {
+        extraSections = [];
+      }
+    }
+
+    extraSections.forEach((sec, idx) => {
+      if (!sec) return;
+      const sectionEl = document.createElement('section');
+      sectionEl.className = 'hero-lightbox__illus-section';
+
+      if (sec.text) {
+        const copyWrap = document.createElement('div');
+        copyWrap.className = 'hero-lightbox__illus-section-copy';
+        const descEl = document.createElement('div');
+        descEl.className = 'hero-lightbox__illus-desc';
+        if (renderParagraphsInto(descEl, sec.text) > 0) {
+          copyWrap.appendChild(descEl);
+          sectionEl.appendChild(copyWrap);
+        }
+      }
+
+      if (Array.isArray(sec.gallery) && sec.gallery.length > 0) {
+        const collageEl = document.createElement('div');
+        collageEl.className = 'hero-lightbox__illus-collage';
+        renderCollageInto(collageEl, sec.gallery, idx + 1);
+        sectionEl.appendChild(collageEl);
+      }
+
+      if (sectionEl.childElementCount > 0) {
+        illusSections.appendChild(sectionEl);
+      }
+    });
+
+    illusSections.hidden = illusSections.childElementCount === 0;
+  }
+}
+
 function renderActiveSlide(animateFade) {
   if (!lightboxImg || currentSlides.length === 0) return;
 
@@ -423,14 +791,23 @@ function stepLightbox(delta) {
   activeSlideIndex = 0;
   applyLightboxMeta(nextCard);
   renderActiveSlide(true);
+  syncUrlForCard(nextCard, null, { updateUrl: true, replace: true });
 }
 
-function openLightboxForCard(card, { cards = [], mode = 'slides', onOpen = null } = {}) {
+function openLightboxForCard(
+  card,
+  { cards = [], scopeEl = null, mode = 'slides', onOpen = null, updateUrl = true, replace = false } = {}
+) {
   ensureDOMRefs();
   if (!lightbox) return;
 
   const slides = getCardSlides(card);
   if (slides.length === 0) return;
+
+  if (closeTimer !== null) {
+    window.clearTimeout(closeTimer);
+    closeTimer = null;
+  }
 
   hideCardTooltip();
   if (typeof onOpen === 'function') {
@@ -443,20 +820,31 @@ function openLightboxForCard(card, { cards = [], mode = 'slides', onOpen = null 
   activeCardIndex = Math.max(0, cards.indexOf(card));
   currentSlides = slides;
   activeSlideIndex = 0;
+  syncUrlForCard(card, scopeEl, { updateUrl, replace });
 
   const isProjectSheet = mode === 'slides' && Boolean(lightboxSheet);
+  const isIllustrationSheet = mode === 'illustration-sheet' && Boolean(lightboxIllus);
   lightbox.classList.toggle('is-project-sheet', isProjectSheet);
-  lightbox.classList.toggle('is-collection-view', !isProjectSheet);
+  lightbox.classList.toggle('is-illustration-sheet', isIllustrationSheet);
+  lightbox.classList.toggle('is-collection-view', !isProjectSheet && !isIllustrationSheet);
 
   if (isProjectSheet) {
     lightbox.setAttribute('aria-labelledby', 'hero-lightbox-sheet-title');
     if (lightboxFigure) lightboxFigure.hidden = true;
+    if (lightboxIllus) lightboxIllus.hidden = true;
     lightboxSheet.hidden = false;
     populateProjectSheet(card, slides);
+  } else if (isIllustrationSheet) {
+    lightbox.setAttribute('aria-labelledby', 'hero-lightbox-illus-title');
+    if (lightboxFigure) lightboxFigure.hidden = true;
+    if (lightboxSheet) lightboxSheet.hidden = true;
+    lightboxIllus.hidden = false;
+    populateIllustrationSheet(card, slides);
   } else {
     if (!lightboxImg) return;
     lightbox.setAttribute('aria-labelledby', 'hero-lightbox-title');
     if (lightboxSheet) lightboxSheet.hidden = true;
+    if (lightboxIllus) lightboxIllus.hidden = true;
     if (lightboxFigure) lightboxFigure.hidden = false;
 
     cards.forEach((item) => {
@@ -489,18 +877,62 @@ function openLightboxForCard(card, { cards = [], mode = 'slides', onOpen = null 
   }
 }
 
-export function closeLightbox() {
+function setProtectionObscured(obscured, autoRestoreMs = 0) {
+  if (!lightbox) return;
+  if (protectionRestoreTimer !== null) {
+    window.clearTimeout(protectionRestoreTimer);
+    protectionRestoreTimer = null;
+  }
+
+  const active = Boolean(obscured && !lightbox.hidden && currentMode === 'illustration-sheet');
+  lightbox.classList.toggle('is-protected-obscured', active);
+
+  if (active && autoRestoreMs > 0) {
+    protectionRestoreTimer = window.setTimeout(() => {
+      protectionRestoreTimer = null;
+      if (lightbox && document.hasFocus()) {
+        lightbox.classList.remove('is-protected-obscured');
+      }
+    }, autoRestoreMs);
+  }
+}
+
+function isIllustrationSheetOpen() {
+  return Boolean(lightbox && !lightbox.hidden && currentMode === 'illustration-sheet');
+}
+
+function triggerScreenshotShield() {
+  if (!isIllustrationSheetOpen()) return;
+  setProtectionObscured(true, 1800);
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText('').catch(() => {});
+  }
+}
+
+export function closeLightbox({ updateUrl = true } = {}) {
   ensureDOMRefs();
   if (!lightbox || lightbox.hidden) return;
   if (fadeTimer !== null) {
     window.clearTimeout(fadeTimer);
     fadeTimer = null;
   }
+  if (closeTimer !== null) {
+    window.clearTimeout(closeTimer);
+    closeTimer = null;
+  }
+  setProtectionObscured(false);
+  restoreUrlAndTitle({ updateUrl });
   slideToken += 1;
   lightbox.classList.remove('is-open');
-  window.setTimeout(() => {
+  closeTimer = window.setTimeout(() => {
+    closeTimer = null;
     lightbox.hidden = true;
-    lightbox.classList.remove('is-project-sheet', 'is-collection-view');
+    lightbox.classList.remove(
+      'is-project-sheet',
+      'is-illustration-sheet',
+      'is-collection-view',
+      'is-protected-obscured'
+    );
     if (lightboxImg) {
       lightboxImg.classList.remove('is-fading');
       lightboxImg.removeAttribute('src');
@@ -513,6 +945,16 @@ export function closeLightbox() {
     }
     if (sheetTechList) {
       sheetTechList.textContent = '';
+    }
+    if (illusSketches) {
+      illusSketches.textContent = '';
+    }
+    if (illusMedia) {
+      illusMedia.textContent = '';
+    }
+    if (illusSections) {
+      illusSections.textContent = '';
+      illusSections.hidden = true;
     }
     currentSlides = [];
     currentCollectionCards = [];
@@ -531,6 +973,24 @@ function initGlobalListeners() {
 
   lightbox.addEventListener('scroll', syncSheetHeaderScrollState, { passive: true });
 
+  lightbox.addEventListener('contextmenu', (event) => {
+    if (isIllustrationSheetOpen()) {
+      event.preventDefault();
+    }
+  });
+
+  lightbox.addEventListener('dragstart', (event) => {
+    if (isIllustrationSheetOpen()) {
+      event.preventDefault();
+    }
+  });
+
+  lightbox.addEventListener('selectstart', (event) => {
+    if (isIllustrationSheetOpen()) {
+      event.preventDefault();
+    }
+  });
+
   if (lightboxPrev) {
     lightboxPrev.addEventListener('click', () => stepLightbox(-1));
   }
@@ -538,11 +998,11 @@ function initGlobalListeners() {
     lightboxNext.addEventListener('click', () => stepLightbox(1));
   }
   if (lightboxClose) {
-    lightboxClose.addEventListener('click', closeLightbox);
+    lightboxClose.addEventListener('click', () => closeLightbox());
   }
 
   lightbox.addEventListener('click', (event) => {
-    if (event.target === lightbox || event.target === lightboxSheet) {
+    if (event.target === lightbox || event.target === lightboxSheet || event.target === lightboxIllus) {
       closeLightbox();
     }
   });
@@ -551,15 +1011,63 @@ function initGlobalListeners() {
     if (lightbox.hidden) return;
     if (event.key === 'Escape') {
       closeLightbox();
-    } else if (currentMode === 'collection' && event.key === 'ArrowLeft') {
+      return;
+    }
+
+    if (isIllustrationSheetOpen()) {
+      const key = event.key.toLowerCase();
+      const mod = event.ctrlKey || event.metaKey;
+      const isCaptureShortcut =
+        event.key === 'PrintScreen' ||
+        event.key === 'F12' ||
+        (event.metaKey && event.shiftKey) ||
+        (event.ctrlKey && event.shiftKey && (key === 's' || key === 'i' || key === 'j' || key === 'c')) ||
+        (event.metaKey && event.altKey && (key === 'i' || key === 'j' || key === 'c')) ||
+        (mod && (key === 's' || key === 'p' || key === 'u' || key === 'c'));
+
+      if (isCaptureShortcut) {
+        event.preventDefault();
+        triggerScreenshotShield();
+        return;
+      }
+    }
+
+    if (currentMode === 'collection' && event.key === 'ArrowLeft') {
       stepLightbox(-1);
     } else if (currentMode === 'collection' && event.key === 'ArrowRight') {
       stepLightbox(1);
     }
   });
 
+  document.addEventListener('keyup', (event) => {
+    if (!isIllustrationSheetOpen()) return;
+    if (event.key === 'PrintScreen') {
+      event.preventDefault();
+      triggerScreenshotShield();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!isIllustrationSheetOpen()) return;
+    if (document.visibilityState === 'hidden') {
+      setProtectionObscured(true);
+    } else if (document.hasFocus()) {
+      setProtectionObscured(false);
+    }
+  });
+
   document.addEventListener('mouseleave', hideCardTooltip);
-  window.addEventListener('blur', hideCardTooltip);
+  window.addEventListener('blur', () => {
+    hideCardTooltip();
+    if (isIllustrationSheetOpen()) {
+      setProtectionObscured(true);
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (isIllustrationSheetOpen()) {
+      setProtectionObscured(false);
+    }
+  });
 }
 
 export function attachGalleryCards(
@@ -576,9 +1084,32 @@ export function attachGalleryCards(
   registeredGroups.push({ cards, scopeEl });
 
   cards.forEach((card) => {
-    card.addEventListener('click', () => {
-      openLightboxForCard(card, { cards, mode, onOpen });
+    cardEntries.push({
+      card,
+      cards,
+      scopeEl,
+      mode,
+      onOpen,
+      slug: getCardSlug(card),
+      space: getCardSpace(card, scopeEl),
     });
+
+    card.addEventListener('click', () => {
+      openLightboxForCard(card, { cards, scopeEl, mode, onOpen });
+    });
+
+    if (mode === 'illustration-sheet') {
+      const cardImg = card.querySelector('img');
+      if (cardImg) {
+        cardImg.draggable = false;
+      }
+      card.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+      });
+      card.addEventListener('dragstart', (event) => {
+        event.preventDefault();
+      });
+    }
 
     if (!cardTooltip) return;
 
@@ -626,4 +1157,67 @@ export function attachGalleryCards(
       { passive: true }
     );
   }
+}
+
+export function initLightboxRouter(navigation = null) {
+  routerNavigation = navigation;
+
+  function findEntryFromLocation() {
+    const params = new URLSearchParams(window.location.search);
+    const querySlug = (params.get('project') || params.get('proyecto') || '').trim().toLowerCase();
+    const hashSlug = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+    const candidate = querySlug || hashSlug;
+    if (!candidate) return null;
+
+    const currentSpace =
+      routerNavigation && typeof routerNavigation.getActiveSpace === 'function'
+        ? routerNavigation.getActiveSpace()
+        : '';
+
+    return (
+      cardEntries.find((entry) => entry.slug === candidate && entry.space === currentSpace) ||
+      cardEntries.find((entry) => entry.slug === candidate) ||
+      null
+    );
+  }
+
+  function syncFromLocation({ initial = false } = {}) {
+    const entry = findEntryFromLocation();
+    if (!entry) {
+      if (isLightboxOpen()) {
+        closeLightbox({ updateUrl: false });
+      }
+      return;
+    }
+
+    if (
+      routerNavigation &&
+      typeof routerNavigation.getActiveSpace === 'function' &&
+      typeof routerNavigation.goToSpace === 'function' &&
+      routerNavigation.getActiveSpace() !== entry.space
+    ) {
+      routerNavigation.goToSpace(entry.space, { updateUrl: false });
+    }
+
+    if (isLightboxOpen() && activeCardSlug === entry.slug && activeCardSpace === entry.space) {
+      return;
+    }
+
+    openLightboxForCard(entry.card, {
+      cards: entry.cards,
+      scopeEl: entry.scopeEl,
+      mode: entry.mode,
+      onOpen: entry.onOpen,
+      updateUrl: initial,
+      replace: true,
+    });
+  }
+
+  if (!routerBound) {
+    routerBound = true;
+    window.addEventListener('popstate', () => syncFromLocation({ initial: false }));
+    window.addEventListener('hashchange', () => syncFromLocation({ initial: false }));
+  }
+
+  syncFromLocation({ initial: true });
 }

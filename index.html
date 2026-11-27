@@ -54,6 +54,7 @@
               decoding="async"
               class="site-nav__logo site-nav__logo--white"
             />
+            <span class="site-nav__role" aria-hidden="true">editorial illustration &amp; character design</span>
           </button>
 
           <ul
@@ -262,6 +263,7 @@
                       type="button"
                       class="writing-card writing-card--1"
                       style="--card-i: 0; --rest-z: 2"
+                      data-slug="el-extraterrestre-humano"
                       data-caption="El extraterrestre humano"
                       data-desc="Published by Penguin Random House—a graphic humor book pairing expressive black-and-white ink strips with written reflections on human quirks (stock cover placeholder)."
                     >
@@ -280,6 +282,7 @@
                       type="button"
                       class="writing-card writing-card--2"
                       style="--card-i: 1; --rest-z: 1"
+                      data-slug="short-stories-on-substack"
                       data-caption="Short Stories on Substack"
                       data-desc="Ongoing collection of short literary fiction and personal essays published periodically on Substack (stock cover placeholder)."
                     >
@@ -298,6 +301,7 @@
                       type="button"
                       class="writing-card writing-card--3"
                       style="--card-i: 2; --rest-z: 4"
+                      data-slug="dos-semanas"
                       data-caption="Dos Semanas"
                       data-desc="Romantic novel serialized on Wattpad with more than 20,000 reads and enthusiastic reader reception (stock cover placeholder)."
                     >
@@ -317,6 +321,7 @@
                       type="button"
                       class="writing-card writing-card--4"
                       style="--card-i: 3; --rest-z: 5"
+                      data-slug="illustrated-fanzines"
                       data-caption="Illustrated Fanzines"
                       data-desc="Self-published independent fanzines weaving narrative illustration together with short fiction, nocturnal vignettes, and hand-crafted print editions (stock cover placeholder)."
                     >
@@ -337,6 +342,7 @@
                       type="button"
                       class="writing-card writing-card--5"
                       style="--card-i: 4; --rest-z: 2"
+                      data-slug="upcoming-novels"
                       data-caption="Upcoming Novels · @antiadiaz_etc"
                       data-desc="Work-in-progress manuscripts, worldbuilding notes, and chapter previews shared regularly on Instagram at @antiadiaz_etc (stock cover placeholder)."
                       data-url="https://www.instagram.com/antiadiaz_etc/"
@@ -356,6 +362,7 @@
                       type="button"
                       class="writing-card writing-card--6"
                       style="--card-i: 5; --rest-z: 3"
+                      data-slug="cronicas-microvampiricas"
                       data-caption="Crónicas microvampíricas"
                       data-desc="Micro-story selected in the III Crónicas microvampíricas contest organized by Diversidad Literaria and featured in its printed anthology (stock cover placeholder)."
                     >
@@ -858,6 +865,7 @@
                         class="hero-card hero-card--tall"
                         style="--card-i: 0"
                         data-tags="dev"
+                        data-slug="rubearth"
                         data-caption="Rubearth"
                         data-date="2023"
                         data-role="Front-End &amp; WordPress eCommerce Development"
@@ -879,6 +887,7 @@
                         class="hero-card hero-card--square"
                         style="--card-i: 4"
                         data-tags="dev"
+                        data-slug="el-ventero"
                         data-caption="El Ventero"
                         data-date="2023"
                         data-role="WordPress &amp; Front-End Development"
@@ -903,6 +912,7 @@
                         class="hero-card hero-card--tall"
                         style="--card-i: 1"
                         data-tags="dev design"
+                        data-slug="madrid-comic-summit"
                         data-caption="Madrid Comic Summit"
                         data-date="2024"
                         data-role="UI/UX Design &amp; WordPress Front-End Development"
@@ -924,6 +934,7 @@
                         class="hero-card hero-card--square"
                         style="--card-i: 5"
                         data-tags="dev"
+                        data-slug="fundacion-multiopticas"
                         data-caption="Fundación Multiópticas"
                         data-date="2022 – Present"
                         data-role="WordPress Development &amp; Multi-Site Maintenance"
@@ -948,6 +959,7 @@
                         class="hero-card hero-card--landscape"
                         style="--card-i: 2"
                         data-tags="dev"
+                        data-slug="mo-eyewear-mexico"
                         data-caption="MÓ Eyewear México"
                         data-date="2022 – Present"
                         data-role="WordPress Development &amp; Technical Support"
@@ -969,6 +981,7 @@
                         class="hero-card hero-card--tall"
                         style="--card-i: 6"
                         data-tags="dev"
+                        data-slug="hayon-studio"
                         data-caption="Hayon Studio"
                         data-date="2023"
                         data-role="Front-End &amp; WordPress Development"
@@ -993,6 +1006,7 @@
                         class="hero-card hero-card--landscape"
                         style="--card-i: 3"
                         data-tags="dev"
+                        data-slug="studio-casa-sana"
                         data-caption="Studio Casa Sana"
                         data-date="2024"
                         data-role="Custom Front-End &amp; WordPress Development"
@@ -1014,6 +1028,7 @@
                         class="hero-card hero-card--landscape"
                         style="--card-i: 7"
                         data-tags="dev"
+                        data-slug="muv-store"
                         data-caption="MUV Store"
                         data-date="2024"
                         data-role="WordPress &amp; WooCommerce Full Development"
@@ -1035,6 +1050,7 @@
                         class="hero-card hero-card--square"
                         style="--card-i: 8"
                         data-tags="dev"
+                        data-slug="area-central"
                         data-caption="Área Central"
                         data-date="2024"
                         data-role="WordPress Platform Development"
@@ -1538,52 +1554,31 @@
                 aria-hidden="true"
               ></canvas>
 
-              <div class="hero-headline-wrap">
-                <div class="hero-headline-band">
-                  <button
-                    type="button"
-                    class="hero-side-link hero-side-link--left illustration-back-link"
-                    data-nav-space="home"
-                    aria-controls="space-home"
+              <div class="illustration-top-band">
+                <button
+                  type="button"
+                  class="hero-side-link hero-side-link--left illustration-back-link"
+                  data-nav-space="home"
+                  aria-controls="space-home"
+                >
+                  <svg
+                    class="hero-side-link__arrow"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
                   >
-                    <svg
-                      class="hero-side-link__arrow"
-                      width="15"
-                      height="15"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M13 8H3M3 8L7.5 3.5M3 8L7.5 12.5"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                    <span>MORE SKILLS</span>
-                  </button>
-
-                  <h1
-                    class="hero-headline illustration-headline"
-                    aria-label="editorial illustration &amp; character design"
-                  >
-                    <span class="hero-line hero-line--1">
-                      <span class="hero-word-mask">
-                        <span class="hero-word hero-word--serif" style="--word-i: 0">editorial illustration</span>
-                      </span>
-                      <span class="hero-word-mask">
-                        <span class="hero-word hero-word--serif" style="--word-i: 1">&amp;</span>
-                      </span>
-                    </span>
-                    <span class="hero-line hero-line--2">
-                      <span class="hero-word-mask">
-                        <span class="hero-word hero-word--sans" style="--word-i: 2">character design</span>
-                      </span>
-                    </span>
-                  </h1>
-                </div>
+                    <path
+                      d="M13 8H3M3 8L7.5 3.5M3 8L7.5 12.5"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>MORE SKILLS</span>
+                </button>
               </div>
 
               <div
@@ -1599,20 +1594,23 @@
                   <div id="illustration-masonry" class="illustration-masonry">
                     <div
                       class="illustration-masonry__col illustration-masonry__col--1"
-                      data-scroll-shift="-26"
+                      data-scroll-shift="-22"
                     >
                       <button
                         type="button"
                         class="illustration-card illustration-card--tall"
                         style="--card-i: 0"
-                        data-caption="Twilight Editorial Study"
-                        data-desc="Editorial character illustration exploring nocturnal slate-blue light and nuanced figure proportions (stock placeholder)."
+                        data-slug="tabaco-y-vainilla"
+                        data-caption="Tabaco &amp; Vainilla"
+                        data-desc="Ilustración para &quot;Tabaco &amp; Vainilla&quot;, relato corto de ambientación oscura en el que un vampiro se lleva a una chica a un callejón, al fondo de una calle cerca de una biblioteca, para satisfacer sus necesidades.&#10;&#10;En el personaje se muestra la ingenuidad y su interés por los libros. En el entorno encontramos la oscuridad, la soledad y ese punto ciego descrito en el relato. Colores fríos que generan inseguridad y tonos tierra en ella para resaltar su neutralidad y poco carácter."
+                        data-sketches='[{"src":"./assets/aistudio/image_8e304102.png","pos":"right-bleed","opacity":0.58}]'
+                        data-gallery='[{"src":"./assets/aistudio/image_3295aac5.png","alt":"Estudio de personaje y boceto arquitectónico de Tabaco & Vainilla","flat":true,"w":"41%","mt":"8px","ml":"0%","mr":"0%","z":1},{"src":"./assets/aistudio/image_456e5058.png","alt":"Ilustración final de Tabaco & Vainilla sin tipografía","w":"41%","mt":"64px","ml":"11%","mr":"7%","z":2},{"src":"./assets/aistudio/image_c5fcb19f.png","alt":"Portada final ilustrada de Tabaco & Vainilla","w":"55.35%","mt":"28px","ml":"22.325%","mr":"22.325%","z":3,"hero":true}]'
                       >
                         <img
-                          src="./assets/images/illus_stock_1_nocturne.svg"
-                          alt="Editorial illustration of a curly-haired character with glasses standing outside a dusk building"
-                          width="600"
-                          height="800"
+                          src="./assets/aistudio/image_456e5058.png"
+                          alt="Ilustración final para Tabaco &amp; Vainilla con una chica de pelo rizado y gafas sujetando libros frente a una biblioteca nocturna"
+                          width="689"
+                          height="1031"
                           loading="lazy"
                           decoding="async"
                           referrerpolicy="no-referrer"
@@ -1621,16 +1619,19 @@
 
                       <button
                         type="button"
-                        class="illustration-card illustration-card--landscape"
-                        style="--card-i: 4"
-                        data-caption="Cosmic Café Vignette"
-                        data-desc="Humorous editorial cover concept blending warm twilight storytelling and playful character acting (stock placeholder)."
+                        class="illustration-card illustration-card--tall"
+                        style="--card-i: 3"
+                        data-slug="dos-semanas"
+                        data-caption="Dos Semanas"
+                        data-desc="Dos Semanas es mi novela young adult lésbica que he publicado en Wattpad.&#10;&#10;Todas las ilustraciones y la gráfica está hecha por mí, desde el diseño de los personajes, la portada, los elementos de promoción así como las ilustraciones que añado en cada capítulo.&#10;&#10;El estilo, en este caso, se acerca un poco más a lo realista puesto que se trata de una historia sin elementos mágicos de ningún tipo. Se trata de un romance tierno pero intenso ambientado en un resort de las islas Canarias. Un amor prohibido entre trabajadora del hotel y huésped con un final crudo e inevitable: la separación."
+                        data-sketches='[{"src":"./assets/aistudio/image_4d68c9a7.png","pos":"left-bleed","variant":"large-low","opacity":0.74},{"src":"./assets/aistudio/image_3025ea49.png","pos":"right-bleed","variant":"large-low","opacity":0.74}]'
+                        data-gallery='[{"src":"./assets/aistudio/image_c13e0863.png","alt":"Portada ilustrada de Dos Semanas con las dos protagonistas junto a la piscina del resort","w":"48%","mt":"12px","ml":"26%","mr":"26%","z":2},{"src":"./assets/aistudio/image_16f0909f.png","alt":"Secuencia de cuatro viñetas ilustradas de Dos Semanas","center":true,"w":"68%","mw":"92%","mt":"24px","ml":"16%","mr":"16%","z":3},{"src":"./assets/aistudio/dos_semanas_personaje_transparent.png","alt":"Diseño de personaje de Dos Semanas con camiseta negra sin mangas","cutout":true,"row":"character-duet","w":"27%","mw":"34%","mt":"0px","ml":"10%","mr":"0%","z":3},{"src":"./assets/aistudio/image_c5f8abd2.png","alt":"Ilustración dramática del personaje de Dos Semanas entre cenizas y oscuridad","row":"character-duet","w":"51%","mw":"62%","mt":"0px","ml":"12%","mr":"0%","z":2}]'
                       >
                         <img
-                          src="./assets/images/illus_stock_2_cosmic_cafe.svg"
-                          alt="Whimsical illustration of an alien visitor reading a newspaper at an evening sidewalk cafe"
-                          width="800"
-                          height="600"
+                          src="./assets/aistudio/image_c13e0863.png"
+                          alt="Portada ilustrada de Dos Semanas mostrando a las dos protagonistas junto a la piscina del hotel"
+                          width="694"
+                          height="1052"
                           loading="lazy"
                           decoding="async"
                           referrerpolicy="no-referrer"
@@ -1640,38 +1641,23 @@
 
                     <div
                       class="illustration-masonry__col illustration-masonry__col--2"
-                      data-scroll-shift="22"
+                      data-scroll-shift="18"
                     >
                       <button
                         type="button"
-                        class="illustration-card illustration-card--square"
-                        style="--card-i: 1"
-                        data-caption="Daily Espresso Hazard"
-                        data-desc="Black-and-white graphic humor comic strip panel built around expressive ink linework and slapstick timing (stock placeholder)."
-                      >
-                        <img
-                          src="./assets/images/illus_stock_3_ink_strip.svg"
-                          alt="Black and white comic strip illustration showing a character lunging for a falling coffee cup pushed by a cat"
-                          width="700"
-                          height="700"
-                          loading="lazy"
-                          decoding="async"
-                          referrerpolicy="no-referrer"
-                        />
-                      </button>
-
-                      <button
-                        type="button"
                         class="illustration-card illustration-card--tall"
-                        style="--card-i: 5"
-                        data-caption="Rainy Night Desk"
-                        data-desc="Atmospheric editorial spot illustration lit by a warm brass lamp over open sketchbooks (stock placeholder)."
+                        style="--card-i: 1"
+                        data-slug="dani"
+                        data-caption="DANI"
+                        data-desc="Diseño de personaje + Ilustración final para el relato corto &quot;DANI&quot; en el que un ser llegado del espacio debe defenderse como puede para poder volver a casa.&#10;&#10;El relato comienza en una playa y termina en una casa cercana. Todo sucede durante la noche y la violencia es clave para la resolución de la historia.&#10;&#10;Elementos como las estrellas, la desnudez, el &quot;transceptor&quot; o el color de su pelo, son claves para el desarrollo de la trama."
+                        data-sketches='[{"src":"./assets/aistudio/image_a8eee26f.png","pos":"right-bleed","opacity":0.56}]'
+                        data-gallery='[{"src":"./assets/aistudio/image_345e9f0e.png","alt":"Estudio de fondo de la casa junto a la playa para DANI","flat":true,"w":"40%","mt":"68px","ml":"5%","mr":"0%","z":1},{"src":"./assets/aistudio/image_0a8dff33.png","alt":"Hoja de diseño de personaje de DANI con pelo turquesa y expresiones","w":"47%","mt":"0px","ml":"8%","mr":"0%","z":2},{"src":"./assets/aistudio/image_92c93e28.png","alt":"Ilustración final nocturna de DANI frente a la casa bajo las estrellas","w":"50%","mt":"28px","ml":"22%","mr":"28%","z":3,"hero":true}]'
                       >
                         <img
-                          src="./assets/images/illus_stock_4_studio_rain.svg"
-                          alt="Atmospheric illustration of a cozy artist desk under a warm lamp beside a rainy window"
-                          width="600"
-                          height="800"
+                          src="./assets/aistudio/image_92c93e28.png"
+                          alt="Ilustración final nocturna de DANI con pelo turquesa frente a la casa junto a la playa bajo el cielo estrellado"
+                          width="681"
+                          height="1031"
                           loading="lazy"
                           decoding="async"
                           referrerpolicy="no-referrer"
@@ -1681,79 +1667,23 @@
 
                     <div
                       class="illustration-masonry__col illustration-masonry__col--3"
-                      data-scroll-shift="-20"
+                      data-scroll-shift="-16"
                     >
                       <button
                         type="button"
-                        class="illustration-card illustration-card--landscape"
+                        class="illustration-card illustration-card--tall"
                         style="--card-i: 2"
-                        data-caption="03:00 AM Deadline"
-                        data-desc="Monochrome humor panel capturing late-night studio life in crisp brush ink (stock placeholder)."
+                        data-slug="los-malditos"
+                        data-caption="Los Malditos"
+                        data-desc="Ilustración + Portada para mi relato corto en estilo leyenda llamado Los Malditos.&#10;&#10;En este relato doy origen a lo que conocemos como vampiros, poniendo de punto de partida la maldición de una bruja a todo un pueblo. Se trata de un relato oscuro y violento que mezcla la realidad de la crueldad humana con la magia.&#10;&#10;Esos matices los he querido plasmar en la ilustración que he usado de portada: una mujer poderosa que impone, una estética esotérica y misteriosa, una actitud altiva y una ambientación nocturna en el bosque."
+                        data-sketches='[{"src":"./assets/aistudio/image_5a7f2b76.png","pos":"right-bleed","opacity":0.56}]'
+                        data-gallery='[{"src":"./assets/aistudio/malditos_wip_1_transparent.png","alt":"Primera fase de línea y color base del personaje de Los Malditos","cutout":true,"w":"39%","mt":"46px","ml":"0%","mr":"0%","z":1},{"src":"./assets/aistudio/malditos_wip_2_transparent.png","alt":"Segunda fase con sombreado y pócima luminosa de Los Malditos","cutout":true,"w":"42%","mt":"0px","ml":"11%","mr":"8%","z":2},{"src":"./assets/aistudio/image_f888209b.png","alt":"Ilustración final de Los Malditos en el bosque nocturno sin tipografía","w":"44%","mt":"36px","ml":"6%","mr":"0%","z":2},{"src":"./assets/aistudio/image_157eda5a.png","alt":"Portada final de Los Malditos con tipografía y título","w":"42%","mt":"-10px","ml":"8%","mr":"0%","z":3,"hero":true}]'
                       >
                         <img
-                          src="./assets/images/illus_stock_5_deadline_gag.svg"
-                          alt="Monochrome graphic humor illustration of a sleepy artist at a desk stacked with sketchbooks at three in the morning"
-                          width="800"
-                          height="600"
-                          loading="lazy"
-                          decoding="async"
-                          referrerpolicy="no-referrer"
-                        />
-                      </button>
-
-                      <button
-                        type="button"
-                        class="illustration-card illustration-card--tall"
-                        style="--card-i: 6"
-                        data-caption="Botanical Nocturne"
-                        data-desc="Stylized portrait surrounded by midnight foliage, violet shadows, and drifting fireflies (stock placeholder)."
-                      >
-                        <img
-                          src="./assets/images/illus_stock_6_botanical_night.svg"
-                          alt="Editorial character portrait framed by dark botanical leaves and glowing fireflies"
-                          width="600"
-                          height="800"
-                          loading="lazy"
-                          decoding="async"
-                          referrerpolicy="no-referrer"
-                        />
-                      </button>
-                    </div>
-
-                    <div
-                      class="illustration-masonry__col illustration-masonry__col--4"
-                      data-scroll-shift="28"
-                    >
-                      <button
-                        type="button"
-                        class="illustration-card illustration-card--tall"
-                        style="--card-i: 3"
-                        data-caption="Last Train Home"
-                        data-desc="Moody narrative character study inside a late-night metro car with teal and amber lighting (stock placeholder)."
-                      >
-                        <img
-                          src="./assets/images/illus_stock_7_metro_study.svg"
-                          alt="Stylized editorial scene inside a late-night subway car with two quiet commuters"
-                          width="600"
-                          height="800"
-                          loading="lazy"
-                          decoding="async"
-                          referrerpolicy="no-referrer"
-                        />
-                      </button>
-
-                      <button
-                        type="button"
-                        class="illustration-card illustration-card--square"
-                        style="--card-i: 7"
-                        data-caption="Crescent Rooftop Sketch"
-                        data-desc="Lyrical character vignette under a giant crescent moon overlooking quiet city windows (stock placeholder)."
-                      >
-                        <img
-                          src="./assets/images/illus_stock_8_moon_rooftop.svg"
-                          alt="Storybook illustration of an illustrator and a tiny astronaut sitting on a rooftop beneath a crescent moon"
-                          width="700"
-                          height="700"
+                          src="./assets/aistudio/image_f888209b.png"
+                          alt="Ilustración de Los Malditos mostrando a una mujer con astas de ciervo, ojos brillantes, puñal y pócima dorada en un bosque nocturno"
+                          width="779"
+                          height="952"
                           loading="lazy"
                           decoding="async"
                           referrerpolicy="no-referrer"
@@ -1762,6 +1692,29 @@
                     </div>
                   </div>
                 </section>
+
+                <div class="hero-headline-wrap illustration-headline-wrap">
+                  <div class="hero-headline-band">
+                    <h1
+                      class="hero-headline illustration-headline"
+                      aria-label="editorial illustration &amp; character design"
+                    >
+                      <span class="hero-line hero-line--1">
+                        <span class="hero-word-mask">
+                          <span class="hero-word hero-word--serif" style="--word-i: 0">editorial illustration</span>
+                        </span>
+                        <span class="hero-word-mask">
+                          <span class="hero-word hero-word--serif" style="--word-i: 1">&amp;</span>
+                        </span>
+                      </span>
+                      <span class="hero-line hero-line--2">
+                        <span class="hero-word-mask">
+                          <span class="hero-word hero-word--sans" style="--word-i: 2">character design</span>
+                        </span>
+                      </span>
+                    </h1>
+                  </div>
+                </div>
 
                 <section
                   id="illustration-about"
@@ -2281,7 +2234,80 @@
           </div>
         </article>
 
-        <!-- Single Artwork Lightbox View (Illustration collection browsing) -->
+        <!-- Illustration Project Sheet (White canvas + large faint background sketches + sticky top-left logo & tagline + scrolling title/paragraph + loose collage) -->
+        <article id="hero-lightbox-illus" class="hero-lightbox__illus" hidden>
+          <div
+            id="hero-lightbox-illus-sketches"
+            class="hero-lightbox__illus-sketches"
+            aria-hidden="true"
+          ></div>
+
+          <header class="hero-lightbox__illus-header">
+            <div class="hero-lightbox__illus-header-inner">
+              <div class="hero-lightbox__illus-brand-block">
+                <img
+                  src="./assets/aistudio/ad-logo-2026_140bf5fd.png"
+                  alt="Antía Díaz"
+                  width="1731"
+                  height="187"
+                  decoding="async"
+                  class="hero-lightbox__illus-brand"
+                />
+                <p class="hero-lightbox__illus-tagline">editorial illustration &amp; character design</p>
+              </div>
+            </div>
+          </header>
+
+          <div class="hero-lightbox__illus-body">
+            <div class="hero-lightbox__illus-intro">
+              <p id="hero-lightbox-illus-kicker" class="hero-lightbox__illus-kicker" hidden></p>
+              <h2 id="hero-lightbox-illus-title" class="hero-lightbox__sheet-title hero-lightbox__illus-title"></h2>
+              <div id="hero-lightbox-illus-desc" class="hero-lightbox__illus-desc"></div>
+
+              <a
+                id="hero-lightbox-illus-link"
+                class="hero-lightbox__illus-cta"
+                href=""
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                <span>View project</span>
+                <svg
+                  class="hero-lightbox__link-arrow"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
+
+            <div id="hero-lightbox-illus-media" class="hero-lightbox__illus-collage"></div>
+            <div id="hero-lightbox-illus-sections" class="hero-lightbox__illus-sections" hidden></div>
+          </div>
+
+          <div
+            id="hero-lightbox-illus-shield"
+            class="hero-lightbox__illus-shield"
+            aria-hidden="true"
+          >
+            <p class="hero-lightbox__illus-shield-text">
+              Contenido protegido &copy; Ant&iacute;a D&iacute;az
+            </p>
+          </div>
+        </article>
+
+        <!-- Single Artwork Lightbox View (Writing collection browsing) -->
         <figure id="hero-lightbox-figure" class="hero-lightbox__figure">
           <div class="hero-lightbox__stage">
             <button

@@ -19,9 +19,7 @@ export function initIllustration() {
     canvas,
     variant: 'illustration-top-left',
     rgb: '255, 255, 255',
-    protectedSelectors: [
-      '.illustration-headline',
-    ],
+    protectedSelectors: [],
   });
 
   // Living vertical column drift on scroll (opposite gentle column speeds + organic inertia)
@@ -58,7 +56,7 @@ export function initIllustration() {
       }
 
       const isMobile = window.innerWidth <= 768;
-      const scale = isMobile ? 0.52 : 1;
+      const scale = isMobile ? 0 : 1;
       const scrollDistance = Math.max(460, masonryGrid.offsetHeight * 0.9);
       const progress = Math.max(0, Math.min(1.15, illustrationSpace.scrollTop / scrollDistance));
 
@@ -108,7 +106,7 @@ export function initIllustration() {
     attachGalleryCards(illustrationCards, {
       scopeEl: illustrationSpace,
       scrollContainer: illustrationSpace,
-      mode: 'collection',
+      mode: 'illustration-sheet',
       onOpen: () => {
         illustrationSpace.dispatchEvent(new CustomEvent('illustration:lightboxopen'));
       },
@@ -121,14 +119,12 @@ export function initIllustration() {
     spaceElement: illustrationSpace,
     leftLink: illustrationSpace.querySelector('.illustration-back-link'),
     headlineEl: illustrationSpace.querySelector('.illustration-headline'),
-    excludeSelector: '.illustration-content > *, .site-header, .hero-lightbox, .legal-modal',
-    getVerticalBounds: (_side, headerBottom) => {
-      const galleryRect = masonrySection ? masonrySection.getBoundingClientRect() : null;
-      const cutoffY = galleryRect
-        ? galleryRect.top - 10
-        : window.innerHeight - 24;
-      return { minY: headerBottom + 8, maxY: cutoffY };
-    },
+    excludeSelector:
+      '#illustration-masonry-section, .illustration-masonry, .illustration-card, .illustration-about, .illustration-contact, .illustration-headline, .site-header, .hero-lightbox, .legal-modal',
+    getVerticalBounds: (_side, headerBottom) => ({
+      minY: headerBottom + 8,
+      maxY: window.innerHeight - 24,
+    }),
     extraBlockers: [isLightboxOpen],
     extraHideTarget: illustrationSpace,
     extraHideEvent: 'illustration:lightboxopen',

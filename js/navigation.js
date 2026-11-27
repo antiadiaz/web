@@ -111,6 +111,7 @@ export function initNavigation() {
     if (!siteHeader) return;
     const activeSpaceEl = spaceElements[activeSpace];
     const scrollTop = activeSpaceEl ? activeSpaceEl.scrollTop : 0;
+    const hasScrolled = scrollTop > 8;
     const hasBg = scrollTop > 24;
     const isScrollMenuSpace =
       activeSpace === SPACES.HOME ||
@@ -118,6 +119,7 @@ export function initNavigation() {
       activeSpace === SPACES.WRITING;
     const isScrolled = isScrollMenuSpace && scrollTop > 48;
 
+    siteHeader.classList.toggle('has-scrolled', hasScrolled);
     siteHeader.classList.toggle('has-bg', hasBg);
     siteHeader.classList.toggle('is-scrolled', isScrolled);
     if (headerMenu) {
@@ -553,7 +555,9 @@ export function initNavigation() {
       } else if (rawHash === 'contact' || rawHash === 'writing-contact') {
         goToWritingSection('contact', { smooth });
       } else {
-        const canonical = buildSpaceUrl(SPACES.WRITING);
+        const preservedHash =
+          rawHash && rawHash !== 'writing' && rawHash !== 'space-writing' ? rawHash : '';
+        const canonical = buildSpaceUrl(SPACES.WRITING, preservedHash);
         if (!fromPopState && `${window.location.pathname}${window.location.hash}` !== canonical) {
           history.replaceState(null, '', canonical);
         }
@@ -568,7 +572,11 @@ export function initNavigation() {
       } else if (rawHash === 'contact' || rawHash === 'illustration-contact') {
         goToIllustrationSection('contact', { smooth });
       } else {
-        const canonical = buildSpaceUrl(SPACES.ILLUSTRATION);
+        const preservedHash =
+          rawHash && rawHash !== 'illustration' && rawHash !== 'space-illustration'
+            ? rawHash
+            : '';
+        const canonical = buildSpaceUrl(SPACES.ILLUSTRATION, preservedHash);
         if (!fromPopState && `${window.location.pathname}${window.location.hash}` !== canonical) {
           history.replaceState(null, '', canonical);
         }
@@ -610,5 +618,7 @@ export function initNavigation() {
     goToSpace,
     goToHomeSection,
     getActiveSpace: () => activeSpace,
+    buildSpaceUrl,
+    getSpaceTitle: (spaceName = activeSpace) => SPACE_TITLES[spaceName] || SPACE_TITLES[SPACES.HOME],
   };
 }
