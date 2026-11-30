@@ -56,12 +56,20 @@ export function initIllustration() {
       }
 
       const isMobile = window.innerWidth <= 768;
-      const scale = isMobile ? 0 : 1;
+      if (isMobile) {
+        columnConfigs.forEach((cfg) => {
+          cfg.targetY = 0;
+          cfg.currentY = 0;
+          cfg.el.style.transform = '';
+        });
+        return false;
+      }
+
       const scrollDistance = Math.max(460, masonryGrid.offsetHeight * 0.9);
       const progress = Math.max(0, Math.min(1.15, illustrationSpace.scrollTop / scrollDistance));
 
       columnConfigs.forEach((cfg) => {
-        cfg.targetY = cfg.maxShift * scale * progress;
+        cfg.targetY = cfg.maxShift * progress;
       });
       return true;
     };

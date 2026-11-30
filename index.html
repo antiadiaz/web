@@ -177,7 +177,11 @@
         >
           <script>
             (function () {
-              var p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+              var rawPath = window.location.pathname;
+              var p = rawPath.replace(/\/+$/, '').toLowerCase();
+              if (/\/(writing|illustration)\/$/.test(rawPath.toLowerCase())) {
+                window.history.replaceState(null, '', rawPath.replace(/\/+$/, '') + window.location.search + window.location.hash);
+              }
               var h = window.location.hash.replace('#', '').toLowerCase();
               var s =
                 p.endsWith('/writing') || p.endsWith('/writing.html') || h === 'writing' || h === 'space-writing'
@@ -1602,13 +1606,13 @@
                         style="--card-i: 0"
                         data-slug="tabaco-y-vainilla"
                         data-caption="Tabaco &amp; Vainilla"
-                        data-desc="Ilustración para &quot;Tabaco &amp; Vainilla&quot;, relato corto de ambientación oscura en el que un vampiro se lleva a una chica a un callejón, al fondo de una calle cerca de una biblioteca, para satisfacer sus necesidades.&#10;&#10;En el personaje se muestra la ingenuidad y su interés por los libros. En el entorno encontramos la oscuridad, la soledad y ese punto ciego descrito en el relato. Colores fríos que generan inseguridad y tonos tierra en ella para resaltar su neutralidad y poco carácter."
+                        data-desc="Illustration for &quot;Tabaco &amp; Vainilla&quot;, a dark short story in which a vampire lures a young woman into a secluded alley near a library to satisfy his thirst.&#10;&#10;The character design captures her innocence and love of books, while the setting evokes the darkness, isolation, and blind spot described in the story. Cold tones create an unsettling mood, contrasted with earthy hues on her to underscore her quiet neutrality and timid nature."
                         data-sketches='[{"src":"./assets/aistudio/image_8e304102.png","pos":"right-bleed","opacity":0.58}]'
-                        data-gallery='[{"src":"./assets/aistudio/image_3295aac5.png","alt":"Estudio de personaje y boceto arquitectónico de Tabaco & Vainilla","flat":true,"w":"41%","mt":"8px","ml":"0%","mr":"0%","z":1},{"src":"./assets/aistudio/image_456e5058.png","alt":"Ilustración final de Tabaco & Vainilla sin tipografía","w":"41%","mt":"64px","ml":"11%","mr":"7%","z":2},{"src":"./assets/aistudio/image_c5fcb19f.png","alt":"Portada final ilustrada de Tabaco & Vainilla","w":"55.35%","mt":"28px","ml":"22.325%","mr":"22.325%","z":3,"hero":true}]'
+                        data-gallery='[{"src":"./assets/aistudio/image_3295aac5.png","alt":"Character study and architectural sketch for Tabaco & Vainilla","flat":true,"w":"41%","mt":"8px","ml":"0%","mr":"0%","z":1},{"src":"./assets/aistudio/image_456e5058.png","alt":"Final illustration for Tabaco & Vainilla without typography","w":"41%","mt":"64px","ml":"11%","mr":"7%","z":2},{"src":"./assets/aistudio/image_c5fcb19f.png","alt":"Final illustrated cover for Tabaco & Vainilla","w":"55.35%","mt":"28px","ml":"22.325%","mr":"22.325%","z":3,"hero":true}]'
                       >
                         <img
                           src="./assets/aistudio/image_456e5058.png"
-                          alt="Ilustración final para Tabaco &amp; Vainilla con una chica de pelo rizado y gafas sujetando libros frente a una biblioteca nocturna"
+                          alt="Final illustration for Tabaco &amp; Vainilla showing a curly-haired girl with glasses holding books outside a library at night"
                           width="689"
                           height="1031"
                           loading="lazy"
@@ -1623,13 +1627,13 @@
                         style="--card-i: 3"
                         data-slug="dos-semanas"
                         data-caption="Dos Semanas"
-                        data-desc="Dos Semanas es mi novela young adult lésbica que he publicado en Wattpad.&#10;&#10;Todas las ilustraciones y la gráfica está hecha por mí, desde el diseño de los personajes, la portada, los elementos de promoción así como las ilustraciones que añado en cada capítulo.&#10;&#10;El estilo, en este caso, se acerca un poco más a lo realista puesto que se trata de una historia sin elementos mágicos de ningún tipo. Se trata de un romance tierno pero intenso ambientado en un resort de las islas Canarias. Un amor prohibido entre trabajadora del hotel y huésped con un final crudo e inevitable: la separación."
+                        data-desc="Dos Semanas is my queer young adult novel, published on Wattpad.&#10;&#10;All of the illustrations and visual assets are my own work—from character design and cover art to promotional pieces and the illustrations accompanying each chapter.&#10;&#10;Here, the art style leans closer to realism, reflecting a grounded story with no magical elements whatsoever. It is a tender yet intense romance set at a resort in the Canary Islands—a forbidden love between a hotel employee and a guest, leading toward a raw and inevitable ending: parting ways."
                         data-sketches='[{"src":"./assets/aistudio/image_4d68c9a7.png","pos":"left-bleed","variant":"large-low","opacity":0.74},{"src":"./assets/aistudio/image_3025ea49.png","pos":"right-bleed","variant":"large-low","opacity":0.74}]'
-                        data-gallery='[{"src":"./assets/aistudio/image_c13e0863.png","alt":"Portada ilustrada de Dos Semanas con las dos protagonistas junto a la piscina del resort","w":"48%","mt":"12px","ml":"26%","mr":"26%","z":2},{"src":"./assets/aistudio/image_16f0909f.png","alt":"Secuencia de cuatro viñetas ilustradas de Dos Semanas","center":true,"w":"68%","mw":"92%","mt":"24px","ml":"16%","mr":"16%","z":3},{"src":"./assets/aistudio/dos_semanas_personaje_transparent.png","alt":"Diseño de personaje de Dos Semanas con camiseta negra sin mangas","cutout":true,"row":"character-duet","w":"27%","mw":"34%","mt":"0px","ml":"10%","mr":"0%","z":3},{"src":"./assets/aistudio/image_c5f8abd2.png","alt":"Ilustración dramática del personaje de Dos Semanas entre cenizas y oscuridad","row":"character-duet","w":"51%","mw":"62%","mt":"0px","ml":"12%","mr":"0%","z":2}]'
+                        data-gallery='[{"src":"./assets/aistudio/image_c13e0863.png","alt":"Illustrated cover for Dos Semanas featuring both protagonists by the resort pool","w":"48%","mt":"12px","ml":"26%","mr":"26%","z":2},{"src":"./assets/aistudio/image_16f0909f.png","alt":"Four-panel illustrated sequence for Dos Semanas","center":true,"w":"68%","mw":"92%","mt":"24px","ml":"16%","mr":"16%","z":3},{"src":"./assets/aistudio/dos_semanas_personaje_transparent.png","alt":"Character design for Dos Semanas wearing a black tank top","cutout":true,"row":"character-duet","w":"27%","mw":"34%","mt":"0px","ml":"10%","mr":"0%","z":3},{"src":"./assets/aistudio/image_c5f8abd2.png","alt":"Dramatic illustration of a Dos Semanas character surrounded by ash and darkness","row":"character-duet","w":"51%","mw":"62%","mt":"0px","ml":"12%","mr":"0%","z":2}]'
                       >
                         <img
                           src="./assets/aistudio/image_c13e0863.png"
-                          alt="Portada ilustrada de Dos Semanas mostrando a las dos protagonistas junto a la piscina del hotel"
+                          alt="Illustrated cover for Dos Semanas showing both protagonists beside the hotel pool"
                           width="694"
                           height="1052"
                           loading="lazy"
@@ -1649,13 +1653,13 @@
                         style="--card-i: 1"
                         data-slug="dani"
                         data-caption="DANI"
-                        data-desc="Diseño de personaje + Ilustración final para el relato corto &quot;DANI&quot; en el que un ser llegado del espacio debe defenderse como puede para poder volver a casa.&#10;&#10;El relato comienza en una playa y termina en una casa cercana. Todo sucede durante la noche y la violencia es clave para la resolución de la historia.&#10;&#10;Elementos como las estrellas, la desnudez, el &quot;transceptor&quot; o el color de su pelo, son claves para el desarrollo de la trama."
+                        data-desc="Character design + final illustration for the short story &quot;DANI&quot;, in which an extraterrestrial being must fight to survive and find a way back home.&#10;&#10;The story begins on a beach and ends inside a nearby house. Everything unfolds at night, with violence playing a pivotal role in how the plot resolves.&#10;&#10;Details such as the stars, nudity, the &quot;transceiver&quot;, and the color of her hair are all essential to the narrative."
                         data-sketches='[{"src":"./assets/aistudio/image_a8eee26f.png","pos":"right-bleed","opacity":0.56}]'
-                        data-gallery='[{"src":"./assets/aistudio/image_345e9f0e.png","alt":"Estudio de fondo de la casa junto a la playa para DANI","flat":true,"w":"40%","mt":"68px","ml":"5%","mr":"0%","z":1},{"src":"./assets/aistudio/image_0a8dff33.png","alt":"Hoja de diseño de personaje de DANI con pelo turquesa y expresiones","w":"47%","mt":"0px","ml":"8%","mr":"0%","z":2},{"src":"./assets/aistudio/image_92c93e28.png","alt":"Ilustración final nocturna de DANI frente a la casa bajo las estrellas","w":"50%","mt":"28px","ml":"22%","mr":"28%","z":3,"hero":true}]'
+                        data-gallery='[{"src":"./assets/aistudio/image_345e9f0e.png","alt":"Background study of the house by the beach for DANI","flat":true,"w":"40%","mt":"68px","ml":"5%","mr":"0%","z":1},{"src":"./assets/aistudio/image_0a8dff33.png","alt":"Character design sheet for DANI with turquoise hair and expressions","w":"47%","mt":"0px","ml":"8%","mr":"0%","z":2},{"src":"./assets/aistudio/image_92c93e28.png","alt":"Final nighttime illustration of DANI outside the house under the stars","w":"50%","mt":"28px","ml":"22%","mr":"28%","z":3,"hero":true}]'
                       >
                         <img
                           src="./assets/aistudio/image_92c93e28.png"
-                          alt="Ilustración final nocturna de DANI con pelo turquesa frente a la casa junto a la playa bajo el cielo estrellado"
+                          alt="Final nighttime illustration of DANI with turquoise hair standing in front of a beachside house under a starry sky"
                           width="681"
                           height="1031"
                           loading="lazy"
@@ -1675,13 +1679,13 @@
                         style="--card-i: 2"
                         data-slug="los-malditos"
                         data-caption="Los Malditos"
-                        data-desc="Ilustración + Portada para mi relato corto en estilo leyenda llamado Los Malditos.&#10;&#10;En este relato doy origen a lo que conocemos como vampiros, poniendo de punto de partida la maldición de una bruja a todo un pueblo. Se trata de un relato oscuro y violento que mezcla la realidad de la crueldad humana con la magia.&#10;&#10;Esos matices los he querido plasmar en la ilustración que he usado de portada: una mujer poderosa que impone, una estética esotérica y misteriosa, una actitud altiva y una ambientación nocturna en el bosque."
+                        data-desc="Illustration + cover art for my short folklore-inspired story, &quot;Los Malditos&quot;.&#10;&#10;In this tale, I reimagine the origin of vampires, tracing it back to a witch&apos;s curse cast upon an entire village. It is a dark, violent story that weaves the harsh reality of human cruelty together with magic.&#10;&#10;I wanted the cover illustration to embody all of those nuances: a commanding, powerful woman, an esoteric and mysterious aesthetic, a fierce, defiant posture, and a nocturnal forest setting."
                         data-sketches='[{"src":"./assets/aistudio/image_5a7f2b76.png","pos":"right-bleed","opacity":0.56}]'
-                        data-gallery='[{"src":"./assets/aistudio/malditos_wip_1_transparent.png","alt":"Primera fase de línea y color base del personaje de Los Malditos","cutout":true,"w":"39%","mt":"46px","ml":"0%","mr":"0%","z":1},{"src":"./assets/aistudio/malditos_wip_2_transparent.png","alt":"Segunda fase con sombreado y pócima luminosa de Los Malditos","cutout":true,"w":"42%","mt":"0px","ml":"11%","mr":"8%","z":2},{"src":"./assets/aistudio/image_f888209b.png","alt":"Ilustración final de Los Malditos en el bosque nocturno sin tipografía","w":"44%","mt":"36px","ml":"6%","mr":"0%","z":2},{"src":"./assets/aistudio/image_157eda5a.png","alt":"Portada final de Los Malditos con tipografía y título","w":"42%","mt":"-10px","ml":"8%","mr":"0%","z":3,"hero":true}]'
+                        data-gallery='[{"src":"./assets/aistudio/malditos_wip_1_transparent.png","alt":"First stage line art and flat colors for the Los Malditos character","cutout":true,"w":"39%","mt":"46px","ml":"0%","mr":"0%","z":1},{"src":"./assets/aistudio/malditos_wip_2_transparent.png","alt":"Second stage with shading and glowing potion for Los Malditos","cutout":true,"w":"42%","mt":"0px","ml":"11%","mr":"8%","z":2},{"src":"./assets/aistudio/image_f888209b.png","alt":"Final illustration of Los Malditos in the night forest without typography","w":"44%","mt":"36px","ml":"6%","mr":"0%","z":2},{"src":"./assets/aistudio/image_157eda5a.png","alt":"Final cover for Los Malditos with title typography","w":"42%","mt":"-10px","ml":"8%","mr":"0%","z":3,"hero":true}]'
                       >
                         <img
                           src="./assets/aistudio/image_f888209b.png"
-                          alt="Ilustración de Los Malditos mostrando a una mujer con astas de ciervo, ojos brillantes, puñal y pócima dorada en un bosque nocturno"
+                          alt="Illustration for Los Malditos depicting a woman with antlers, glowing eyes, a dagger, and a golden potion in a nocturnal forest"
                           width="779"
                           height="952"
                           loading="lazy"
@@ -1724,7 +1728,7 @@
                   <div class="about-layout">
                     <div class="about-intro">
                       <h2 id="heading-illustration-about" class="about-heading">
-                        about <em class="about-heading__italic">my art</em>
+                        about <em class="about-heading__italic">me</em>
                       </h2>
                       <div class="contact-links">
                         <a
@@ -2302,7 +2306,7 @@
             aria-hidden="true"
           >
             <p class="hero-lightbox__illus-shield-text">
-              Contenido protegido &copy; Ant&iacute;a D&iacute;az
+              Protected content &copy; Ant&iacute;a D&iacute;az
             </p>
           </div>
         </article>
