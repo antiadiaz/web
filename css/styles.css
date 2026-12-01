@@ -2494,6 +2494,20 @@ button *,
   color: rgba(255, 255, 255, 0.56);
 }
 
+.hero-lightbox__shot-row--mobile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 26px);
+  align-items: start;
+}
+
+@media (max-width: 520px) {
+  .hero-lightbox__shot-row--mobile {
+    grid-template-columns: minmax(0, 320px);
+    justify-content: center;
+  }
+}
+
 .hero-lightbox__details {
   position: sticky;
   top: clamp(104px, 14vh, 132px);

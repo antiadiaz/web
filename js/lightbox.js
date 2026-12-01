@@ -480,9 +480,13 @@ function populateProjectSheet(card, slides) {
 
   if (sheetMediaStack) {
     sheetMediaStack.textContent = '';
+    let mobileGroup = null;
+
     slides.forEach((slide, index) => {
       const figure = document.createElement('figure');
-      figure.className = 'hero-lightbox__shot';
+      figure.className = slide.mobile
+        ? 'hero-lightbox__shot hero-lightbox__shot--mobile'
+        : 'hero-lightbox__shot';
 
       const img = document.createElement('img');
       img.className = 'hero-lightbox__shot-img';
@@ -504,7 +508,17 @@ function populateProjectSheet(card, slides) {
         figure.appendChild(caption);
       }
 
-      sheetMediaStack.appendChild(figure);
+      if (slide.mobile) {
+        if (!mobileGroup) {
+          mobileGroup = document.createElement('div');
+          mobileGroup.className = 'hero-lightbox__shot-row--mobile';
+          sheetMediaStack.appendChild(mobileGroup);
+        }
+        mobileGroup.appendChild(figure);
+      } else {
+        mobileGroup = null;
+        sheetMediaStack.appendChild(figure);
+      }
     });
   }
 }
