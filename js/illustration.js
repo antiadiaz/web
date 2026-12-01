@@ -122,6 +122,99 @@ export function initIllustration() {
     illustrationSpace.addEventListener('illustration:lightboxopen', hideCardTooltip);
   }
 
+  // Protect illustration grid cards against mobile long-press save, drag, copy, and app-switch capture
+  const tracks = document.getElementById('spaces-track');
+  const isIllustrationActive = () =>
+    Boolean(tracks && tracks.getAttribute('data-active-space') === 'illustration');
+
+  let gridShieldTimer = null;
+  const setGridObscured = (obscured, autoRestoreMs = 0) => {
+    if (gridShieldTimer !== null) {
+      window.clearTimeout(gridShieldTimer);
+      gridShieldTimer = null;
+    }
+    const active = Boolean(obscured && isIllustrationActive());
+    illustrationSpace.classList.toggle('is-protected-obscured', active);
+    if (active && autoRestoreMs > 0) {
+      gridShieldTimer = window.setTimeout(() => {
+        gridShieldTimer = null;
+        if (document.hasFocus()) {
+          illustrationSpace.classList.remove('is-protected-obscured');
+        }
+      }, autoRestoreMs);
+    }
+  };
+
+  if (masonrySection) {
+    ['contextmenu', 'dragstart', 'selectstart', 'copy', 'cut'].forEach((eventName) => {
+      masonrySection.addEventListener(eventName, (event) => {
+        event.preventDefault();
+      });
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!isIllustrationActive()) {
+      setGridObscured(false);
+      return;
+    }
+    if (document.visibilityState === 'hidden') {
+      setGridObscured(true);
+    } else if (document.hasFocus()) {
+      setGridObscured(false);
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (isIllustrationActive()) {
+      setGridObscured(true);
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    setGridObscured(false);
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (isIllustrationActive()) {
+      setGridObscured(true);
+    }
+  });
+
+  window.addEventListener('pageshow', () => {
+    if (document.hasFocus()) {
+      setGridObscured(false);
+    }
+  });
+
+  window.addEventListener('beforeprint', () => {
+    if (isIllustrationActive()) {
+      setGridObscured(true);
+    }
+  });
+
+  window.addEventListener('afterprint', () => {
+    if (document.hasFocus()) {
+      setGridObscured(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (!isIllustrationActive() || isLightboxOpen()) return;
+    const key = event.key.toLowerCase();
+    const mod = event.ctrlKey || event.metaKey;
+    const isCapture =
+      event.key === 'PrintScreen' ||
+      event.key === 'F12' ||
+      (event.metaKey && event.shiftKey) ||
+      (event.ctrlKey && event.shiftKey && (key === 's' || key === 'i' || key === 'j' || key === 'c')) ||
+      (mod && (key === 's' || key === 'p' || key === 'u'));
+    if (isCapture) {
+      event.preventDefault();
+      setGridObscured(true, 1800);
+    }
+  });
+
   initSpaceEdgeLinks({
     spaceName: 'illustration',
     spaceElement: illustrationSpace,

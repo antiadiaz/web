@@ -944,6 +944,10 @@ button *,
   opacity: 0;
   transform: translate3d(0, 36px, 0) scale(0.975);
   will-change: transform, opacity;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M18.5 18.5L3.5 3.5M3.5 3.5H14M3.5 3.5V14' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18.5 18.5L3.5 3.5M3.5 3.5H14M3.5 3.5V14' stroke='%23111111' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, pointer;
 }
 
@@ -965,8 +969,18 @@ button *,
   height: 100%;
   object-fit: cover;
   transform: scale(1.06);
-  transition: transform 980ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 980ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, filter 180ms ease;
   will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.space--illustration.is-protected-obscured .illustration-card img {
+  opacity: 0 !important;
+  filter: blur(22px);
 }
 
 .space--illustration.is-entered .illustration-card {
@@ -2706,6 +2720,9 @@ button *,
   mix-blend-mode: multiply;
   object-fit: contain;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
   pointer-events: none;
 }
 
@@ -3077,7 +3094,9 @@ button *,
 
 @media print {
   .hero-lightbox.is-illustration-sheet .hero-lightbox__illus-collage,
-  .hero-lightbox.is-illustration-sheet .hero-lightbox__illus-sketches {
+  .hero-lightbox.is-illustration-sheet .hero-lightbox__illus-sections,
+  .hero-lightbox.is-illustration-sheet .hero-lightbox__illus-sketches,
+  .space--illustration .illustration-masonry-section {
     display: none !important;
   }
 

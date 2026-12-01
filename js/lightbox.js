@@ -1005,6 +1005,14 @@ function initGlobalListeners() {
     }
   });
 
+  ['copy', 'cut'].forEach((eventName) => {
+    lightbox.addEventListener(eventName, (event) => {
+      if (isIllustrationSheetOpen()) {
+        event.preventDefault();
+      }
+    });
+  });
+
   if (lightboxPrev) {
     lightboxPrev.addEventListener('click', () => stepLightbox(-1));
   }
@@ -1079,6 +1087,26 @@ function initGlobalListeners() {
   });
   window.addEventListener('focus', () => {
     if (isIllustrationSheetOpen()) {
+      setProtectionObscured(false);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (isIllustrationSheetOpen()) {
+      setProtectionObscured(true);
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    if (isIllustrationSheetOpen() && document.hasFocus()) {
+      setProtectionObscured(false);
+    }
+  });
+  window.addEventListener('beforeprint', () => {
+    if (isIllustrationSheetOpen()) {
+      setProtectionObscured(true);
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    if (isIllustrationSheetOpen() && document.hasFocus()) {
       setProtectionObscured(false);
     }
   });
