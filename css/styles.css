@@ -4,6 +4,14 @@
    horizontal + independent vertical navigation across all viewports.
    ========================================================================== */
 
+@font-face {
+  font-family: "AntaDiazComic";
+  src: url("../assets/fonts/AntaDiazComic-Regular.otf?v=3");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --header-height: 56px;
   --transition-duration: 1050ms;
@@ -21,6 +29,7 @@
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Playfair Display", Georgia, serif;
+  --font-comic: "AntaDiazComic", var(--font-sans);
 }
 
 /* Reset & Base
@@ -549,10 +558,28 @@ button *,
   --color-ink: #ffffff;
   --color-muted: rgba(255, 255, 255, 0.72);
   --color-border: rgba(255, 255, 255, 0.22);
+  --font-serif: var(--font-comic);
   background-color: transparent;
   color: #ffffff;
   border-left: none;
   opacity: 0;
+}
+
+.space--illustration .hero-word--serif,
+.space--illustration .about-heading__italic,
+.space--illustration .contact-heading__italic {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "calt" 1;
+}
+
+.space--illustration .about-heading__italic,
+.space--illustration .contact-heading__italic {
+  font-size: 0.8em;
+  line-height: 0.96;
+  margin-top: 0.04em;
 }
 
 /* Horizontal slide + seamless cross-dissolve across Writing, Home, and Illustration */
@@ -2130,6 +2157,10 @@ button *,
   margin-top: clamp(-38px, -2.5vw, -16px);
 }
 
+.illustration-stage .hero-line--2 {
+  margin-top: clamp(-24px, -1.6vw, -10px);
+}
+
 .home-section--hero .hero-word--sans {
   font-size: clamp(2.4rem, 6.8vw, 6.2rem);
 }
@@ -2143,7 +2174,9 @@ button *,
 }
 
 .illustration-stage .hero-word--serif {
-  font-size: clamp(2.05rem, 5.7vw, 5.4rem);
+  font-size: clamp(1.52rem, 4.15vw, 3.96rem);
+  line-height: 1.08;
+  padding-bottom: 0.1em;
 }
 
 .home-section--hero.is-entered .hero-word {
@@ -2668,10 +2701,20 @@ button *,
 /* White Sketch-Layered Illustration Project Sheet */
 
 .hero-lightbox.is-illustration-sheet {
+  --font-serif: var(--font-comic);
   display: block;
   padding: 0 0 clamp(64px, 9vh, 96px);
   background: transparent;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22' fill='none'%3E%3Cpath d='M16.5 16.5L3.5 3.5M3.5 3.5H12.5M3.5 3.5V12.5' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16.5 16.5L3.5 3.5M3.5 3.5H12.5M3.5 3.5V12.5' stroke='%23111111' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, auto;
+}
+
+.hero-lightbox.is-illustration-sheet .hero-lightbox__sheet-title-serif {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.8em;
+  letter-spacing: 0;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "calt" 1;
 }
 
 .hero-lightbox.is-illustration-sheet .hero-lightbox__backdrop {
@@ -3961,6 +4004,10 @@ button *,
     margin-top: clamp(-18px, -3.5vw, -10px);
   }
 
+  .illustration-stage .hero-line--2 {
+    margin-top: clamp(-12px, -2vw, -6px);
+  }
+
   .home-section--hero .hero-word--sans {
     font-size: clamp(1.9rem, 8.6vw, 3.4rem);
   }
@@ -3974,7 +4021,7 @@ button *,
   }
 
   .illustration-stage .hero-word--serif {
-    font-size: clamp(1.36rem, 7.1vw, 2.9rem);
+    font-size: clamp(1.02rem, 5.28vw, 2.15rem);
   }
 
   .hero-masonry-viewport {
