@@ -3115,6 +3115,9 @@ button *,
 .hero-lightbox__illus-collage-copy {
   position: relative;
   z-index: 6;
+  flex: 0 0 100%;
+  max-width: none;
+  padding: 0 max(clamp(20px, 4vw, 56px), calc((100% - 1360px) / 2 + clamp(20px, 4vw, 56px)));
   margin-top: var(--illus-copy-mt, 0px);
   margin-bottom: var(--illus-copy-mb, 0px);
 }
@@ -3189,6 +3192,20 @@ button *,
 }
 
 .hero-lightbox__illus-piece--stage .hero-lightbox__illus-img {
+  width: var(--illus-w, 42%);
+  max-width: 100%;
+}
+
+.hero-lightbox__illus-piece--solo {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-lightbox__illus-piece--solo .hero-lightbox__illus-img {
   width: var(--illus-w, 42%);
   max-width: 100%;
 }
@@ -4231,6 +4248,10 @@ button *,
     padding: 24px 0 88px;
   }
 
+  .hero-lightbox__illus--has-corner .hero-lightbox__illus-body {
+    padding-bottom: clamp(240px, 58vw, 370px);
+  }
+
   .hero-lightbox__illus-intro {
     padding: 0 14px;
   }
@@ -4353,6 +4374,25 @@ button *,
     align-self: center;
   }
 
+  .hero-lightbox__illus-piece--solo .hero-lightbox__illus-img {
+    width: 100%;
+  }
+
+  .hero-lightbox__illus-row.hero-lightbox__illus-row--mobile-stack {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 0;
+  }
+
+  .hero-lightbox__illus-row.hero-lightbox__illus-row--mobile-stack .hero-lightbox__illus-piece,
+  .hero-lightbox__illus-row.hero-lightbox__illus-row--mobile-stack .hero-lightbox__illus-piece:nth-child(odd):not(.hero-lightbox__illus-piece--hero),
+  .hero-lightbox__illus-row.hero-lightbox__illus-row--mobile-stack .hero-lightbox__illus-piece:nth-child(even):not(.hero-lightbox__illus-piece--hero) {
+    width: var(--illus-mw, 100%);
+    margin: 0;
+    align-self: center;
+  }
+
   .hero-lightbox__illus-sketch--left,
   .hero-lightbox__illus-sketch--left-bleed {
     left: -18%;
@@ -4398,6 +4438,10 @@ button *,
   }
 
   .hero-lightbox__illus-section-copy {
+    padding: 0 14px;
+  }
+
+  .hero-lightbox__illus-collage-copy {
     padding: 0 14px;
   }
 

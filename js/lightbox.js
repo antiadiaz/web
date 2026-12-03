@@ -699,6 +699,7 @@ function populateIllustrationSheet(card, slides) {
       if (slide.hero) classes.push('hero-lightbox__illus-piece--hero');
       if (slide.center) classes.push('hero-lightbox__illus-piece--center');
       if (slide.left) classes.push('hero-lightbox__illus-piece--left');
+      if (slide.solo) classes.push('hero-lightbox__illus-piece--solo');
       if (slide.backdrop && slide.backdrop.src) {
         classes.push('hero-lightbox__illus-piece--has-backdrop');
         if (slide.backdrop.edge) {
@@ -894,6 +895,9 @@ function populateIllustrationSheet(card, slides) {
         if (slide.rowEdge) {
           activeRowEl.classList.add('hero-lightbox__illus-row--edge');
         }
+        if (slide.rowMobileStack) {
+          activeRowEl.classList.add('hero-lightbox__illus-row--mobile-stack');
+        }
         if (slide.rowMt) {
           activeRowEl.style.setProperty('--illus-row-mt', slide.rowMt);
         }
@@ -935,6 +939,7 @@ function populateIllustrationSheet(card, slides) {
   if (illusCorner) {
     illusCorner.classList.remove('is-visible');
     const cornerSrc = card.getAttribute('data-corner-graphic') || '';
+    lightboxIllus.classList.toggle('hero-lightbox__illus--has-corner', Boolean(cornerSrc));
     if (cornerSrc) {
       illusCorner.src = cornerSrc;
       illusCorner.hidden = false;
@@ -1236,6 +1241,9 @@ export function closeLightbox({ updateUrl = true } = {}) {
     if (illusSections) {
       illusSections.textContent = '';
       illusSections.hidden = true;
+    }
+    if (lightboxIllus) {
+      lightboxIllus.classList.remove('hero-lightbox__illus--has-corner');
     }
     if (illusCorner) {
       illusCorner.classList.remove('is-visible');
