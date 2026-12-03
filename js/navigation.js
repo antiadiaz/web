@@ -21,10 +21,33 @@ const SPACE_TITLES = Object.freeze({
   [SPACES.ILLUSTRATION]: 'Antía Díaz — Editorial Illustration & Character Design',
 });
 
-function detectBasePath(pathname = window.location.pathname) {
-  const cleaned = pathname
-    .replace(/\/(writing|illustration)(?:\.html)?\/?$/i, '/')
+function collectKnownProjectSlugs() {
+  return new Set(
+    Array.from(document.querySelectorAll('[data-slug]'))
+      .map((el) => (el.getAttribute('data-slug') || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
+function detectBasePath(pathname = window.location.pathname, knownSlugs = null) {
+  if (typeof window !== 'undefined' && typeof window.__ANTIADIAZ_BASE__ === 'string' && window.__ANTIADIAZ_BASE__) {
+    return window.__ANTIADIAZ_BASE__;
+  }
+
+  let cleaned = pathname
+    .replace(/\/(writing|illustration)(?:\.html)?(?:\/.*)?$/i, '/')
+    .replace(/\/(about|contact|hero|dev|design|project|proyecto)(?:\/.*)?$/i, '/')
     .replace(/\/index\.html$/i, '/');
+
+  if (knownSlugs && knownSlugs.size > 0) {
+    const trimmed = cleaned.replace(/\/+$/, '');
+    const lastIdx = trimmed.lastIndexOf('/');
+    const lastSeg = lastIdx >= 0 ? trimmed.slice(lastIdx + 1).toLowerCase() : '';
+    if (lastSeg && knownSlugs.has(lastSeg)) {
+      cleaned = trimmed.slice(0, lastIdx + 1) || '/';
+    }
+  }
+
   return cleaned.endsWith('/') ? cleaned : `${cleaned}/`;
 }
 
@@ -52,21 +75,23 @@ export function initNavigation() {
     Boolean
   );
 
-  const basePath = detectBasePath();
+  const knownProjectSlugs = collectKnownProjectSlugs();
+  const basePath = detectBasePath(window.location.pathname, knownProjectSlugs);
   let activeSpace = SPACES.HOME;
   let activeSection = 'hero';
   let isMobileMenuOpen = false;
   let mobileMenuHideTimer = null;
 
-  function buildSpaceUrl(targetSpace, hash = '') {
+  function buildSpaceUrl(targetSpace, hash = '', query = '') {
     const cleanHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
+    const cleanQuery = query ? (query.startsWith('?') ? query : `?${query}`) : '';
     if (targetSpace === SPACES.WRITING) {
-      return `${basePath}writing${cleanHash}`;
+      return `${basePath}writing${cleanQuery}${cleanHash}`;
     }
     if (targetSpace === SPACES.ILLUSTRATION) {
-      return `${basePath}illustration${cleanHash}`;
+      return `${basePath}illustration${cleanQuery}${cleanHash}`;
     }
-    return `${basePath}${cleanHash}`;
+    return `${basePath}${cleanQuery}${cleanHash}`;
   }
 
   function setMobileMenuOpen(open) {
@@ -338,7 +363,7 @@ export function initNavigation() {
     }
   });
 
-  function goToIllustrationSection(sectionKey, { smooth = true } = {}) {
+  function goToIllustrationSection(sectionKey, { smooth = true, updateUrl = true } = {}) {
     const illustrationSpace = spaceElements[SPACES.ILLUSTRATION];
     const sectionMap = {
       about: 'illustration-about',
@@ -347,7 +372,7 @@ export function initNavigation() {
     const targetId = sectionMap[sectionKey];
     const targetElement = targetId ? document.getElementById(targetId) : null;
     if (!illustrationSpace || !targetElement) {
-      goToHomeSection(sectionKey, { smooth });
+      goToHomeSection(sectionKey, { smooth, updateUrl });
       return;
     }
 
@@ -356,9 +381,17 @@ export function initNavigation() {
       behavior: smooth ? 'smooth' : 'auto',
       block: 'start',
     });
+
+    if (updateUrl) {
+      const nextUrl = buildSpaceUrl(SPACES.ILLUSTRATION, `#${sectionKey}`);
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentUrl !== nextUrl) {
+        history.replaceState(null, '', nextUrl);
+      }
+    }
   }
 
-  function goToWritingSection(sectionKey, { smooth = true } = {}) {
+  function goToWritingSection(sectionKey, { smooth = true, updateUrl = true } = {}) {
     const writingSpace = spaceElements[SPACES.WRITING];
     const sectionMap = {
       about: 'writing-about',
@@ -367,7 +400,7 @@ export function initNavigation() {
     const targetId = sectionMap[sectionKey];
     const targetElement = targetId ? document.getElementById(targetId) : null;
     if (!writingSpace || !targetElement) {
-      goToHomeSection(sectionKey, { smooth });
+      goToHomeSection(sectionKey, { smooth, updateUrl });
       return;
     }
 
@@ -376,6 +409,14 @@ export function initNavigation() {
       behavior: smooth ? 'smooth' : 'auto',
       block: 'start',
     });
+
+    if (updateUrl) {
+      const nextUrl = buildSpaceUrl(SPACES.WRITING, `#${sectionKey}`);
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentUrl !== nextUrl) {
+        history.replaceState(null, '', nextUrl);
+      }
+    }
   }
 
   /**
@@ -407,6 +448,10 @@ export function initNavigation() {
           illustrationSpace.scrollTo({ top: 0, behavior: 'smooth' });
           syncAnchorState('');
         }
+        const illusUrl = buildSpaceUrl(SPACES.ILLUSTRATION);
+        if (`${window.location.pathname}${window.location.hash}` !== illusUrl) {
+          history.replaceState(null, '', illusUrl);
+        }
         return;
       }
       if (
@@ -417,6 +462,10 @@ export function initNavigation() {
         if (writingSpace) {
           writingSpace.scrollTo({ top: 0, behavior: 'smooth' });
           syncAnchorState('');
+        }
+        const writingUrl = buildSpaceUrl(SPACES.WRITING);
+        if (`${window.location.pathname}${window.location.hash}` !== writingUrl) {
+          history.replaceState(null, '', writingUrl);
         }
         return;
       }
@@ -542,45 +591,111 @@ export function initNavigation() {
   }
 
   /**
-   * Resolves an initial, popstate, or hash URL to the corresponding space or section.
+   * Resolves an initial, popstate, redirected (?p=), or hash URL to the corresponding space or section.
    */
   function handleUrlNavigation(smooth = false, { fromPopState = false } = {}) {
-    const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
-    const rawHash = window.location.hash.replace('#', '').toLowerCase();
+    const searchParams = new URLSearchParams(window.location.search);
+    const redirectedRoute = (searchParams.get('p') || '').trim();
+    const hasRedirectParam = searchParams.has('p');
+    if (hasRedirectParam) {
+      searchParams.delete('p');
+    }
+    const remainingSearch = searchParams.toString();
+    const remainingQuery = remainingSearch ? `?${remainingSearch}` : '';
 
-    if (cleanPath.endsWith('/writing') || cleanPath.endsWith('/writing.html')) {
+    let routeSource = '';
+    if (redirectedRoute) {
+      routeSource = redirectedRoute.replace(/^\/+|\/+$/g, '');
+    } else {
+      const currentPath = window.location.pathname;
+      const basePrefix = basePath.endsWith('/') ? basePath : `${basePath}/`;
+      if (currentPath.toLowerCase().startsWith(basePrefix.toLowerCase())) {
+        routeSource = currentPath.slice(basePrefix.length).replace(/^\/+|\/+$/g, '');
+      }
+    }
+
+    const routeSegments = routeSource
+      .split('/')
+      .map((seg) => {
+        try {
+          return decodeURIComponent(seg).trim();
+        } catch {
+          return seg.trim();
+        }
+      })
+      .filter(Boolean);
+
+    const head = (routeSegments[0] || '').toLowerCase();
+    const tail = (routeSegments[1] || '').toLowerCase();
+    const rawHash = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+    const currentFullUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+    const syncCanonical = (targetSpace, hash = '') => {
+      const canonical = buildSpaceUrl(targetSpace, hash, remainingQuery);
+      if ((hasRedirectParam || !fromPopState) && currentFullUrl !== canonical) {
+        history.replaceState(null, '', canonical);
+      }
+    };
+
+    if (head === 'writing' || head === 'writing.html') {
       goToSpace(SPACES.WRITING, { updateUrl: false });
-      if (rawHash === 'about' || rawHash === 'writing-about') {
-        goToWritingSection('about', { smooth });
-      } else if (rawHash === 'contact' || rawHash === 'writing-contact') {
-        goToWritingSection('contact', { smooth });
+      const sectionOrSlug = tail || rawHash;
+      if (sectionOrSlug === 'about' || sectionOrSlug === 'writing-about') {
+        goToWritingSection('about', { smooth, updateUrl: false });
+        syncCanonical(SPACES.WRITING, '#about');
+      } else if (sectionOrSlug === 'contact' || sectionOrSlug === 'writing-contact') {
+        goToWritingSection('contact', { smooth, updateUrl: false });
+        syncCanonical(SPACES.WRITING, '#contact');
       } else {
         const preservedHash =
-          rawHash && rawHash !== 'writing' && rawHash !== 'space-writing' ? rawHash : '';
-        const canonical = buildSpaceUrl(SPACES.WRITING, preservedHash);
-        if (!fromPopState && `${window.location.pathname}${window.location.hash}` !== canonical) {
-          history.replaceState(null, '', canonical);
-        }
+          sectionOrSlug && sectionOrSlug !== 'writing' && sectionOrSlug !== 'space-writing'
+            ? sectionOrSlug
+            : '';
+        syncCanonical(SPACES.WRITING, preservedHash);
       }
       return;
     }
 
-    if (cleanPath.endsWith('/illustration') || cleanPath.endsWith('/illustration.html')) {
+    if (head === 'illustration' || head === 'illustration.html') {
       goToSpace(SPACES.ILLUSTRATION, { updateUrl: false });
-      if (rawHash === 'about' || rawHash === 'illustration-about') {
-        goToIllustrationSection('about', { smooth });
-      } else if (rawHash === 'contact' || rawHash === 'illustration-contact') {
-        goToIllustrationSection('contact', { smooth });
+      const sectionOrSlug = tail || rawHash;
+      if (sectionOrSlug === 'about' || sectionOrSlug === 'illustration-about') {
+        goToIllustrationSection('about', { smooth, updateUrl: false });
+        syncCanonical(SPACES.ILLUSTRATION, '#about');
+      } else if (sectionOrSlug === 'contact' || sectionOrSlug === 'illustration-contact') {
+        goToIllustrationSection('contact', { smooth, updateUrl: false });
+        syncCanonical(SPACES.ILLUSTRATION, '#contact');
       } else {
         const preservedHash =
-          rawHash && rawHash !== 'illustration' && rawHash !== 'space-illustration'
-            ? rawHash
+          sectionOrSlug &&
+          sectionOrSlug !== 'illustration' &&
+          sectionOrSlug !== 'space-illustration'
+            ? sectionOrSlug
             : '';
-        const canonical = buildSpaceUrl(SPACES.ILLUSTRATION, preservedHash);
-        if (!fromPopState && `${window.location.pathname}${window.location.hash}` !== canonical) {
-          history.replaceState(null, '', canonical);
-        }
+        syncCanonical(SPACES.ILLUSTRATION, preservedHash);
       }
+      return;
+    }
+
+    if (head === 'about' || head === 'contact' || head === 'hero') {
+      goToHomeSection(head, { smooth, updateUrl: false });
+      syncCanonical(SPACES.HOME, head === 'hero' ? '' : `#${head}`);
+      return;
+    }
+
+    if (head === 'dev' || head === 'design' || head === 'project' || head === 'proyecto') {
+      goToSpace(SPACES.HOME, { updateUrl: false });
+      syncAnchorState('hero');
+      const slug = tail || rawHash;
+      syncCanonical(SPACES.HOME, slug ? `#${slug}` : '');
+      return;
+    }
+
+    if (head && head !== 'index.html') {
+      goToSpace(SPACES.HOME, { updateUrl: false });
+      syncAnchorState('hero');
+      const slug = rawHash || head;
+      syncCanonical(SPACES.HOME, slug ? `#${slug}` : '');
       return;
     }
 
@@ -596,11 +711,17 @@ export function initNavigation() {
 
     if (HOME_SECTIONS.includes(rawHash)) {
       goToHomeSection(rawHash, { smooth, updateUrl: false });
+      if (hasRedirectParam) {
+        syncCanonical(SPACES.HOME, rawHash === 'hero' ? '' : `#${rawHash}`);
+      }
       return;
     }
 
     goToSpace(SPACES.HOME, { updateUrl: false });
     syncAnchorState('hero');
+    if (hasRedirectParam) {
+      syncCanonical(SPACES.HOME, rawHash ? `#${rawHash}` : '');
+    }
   }
 
   window.addEventListener('popstate', () => handleUrlNavigation(true, { fromPopState: true }));

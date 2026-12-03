@@ -187,16 +187,32 @@
           <script>
             (function () {
               var rawPath = window.location.pathname;
+              var params = new URLSearchParams(window.location.search);
+              var pParam = (params.get('p') || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+              if (pParam) {
+                var cleanBase = rawPath.replace(/\/index\.html$/i, '/');
+                window.__ANTIADIAZ_BASE__ = cleanBase.endsWith('/') ? cleanBase : cleanBase + '/';
+              }
               var p = rawPath.replace(/\/+$/, '').toLowerCase();
               if (/\/(writing|illustration)\/$/.test(rawPath.toLowerCase())) {
                 window.history.replaceState(null, '', rawPath.replace(/\/+$/, '') + window.location.search + window.location.hash);
               }
               var h = window.location.hash.replace('#', '').toLowerCase();
+              var routeHead = pParam ? pParam.split('/')[0] : '';
               var s =
-                p.endsWith('/writing') || p.endsWith('/writing.html') || h === 'writing' || h === 'space-writing'
+                routeHead === 'writing' ||
+                routeHead === 'writing.html' ||
+                p.endsWith('/writing') ||
+                p.endsWith('/writing.html') ||
+                /\/writing(\/|$)/i.test(p) ||
+                h === 'writing' ||
+                h === 'space-writing'
                   ? 'writing'
-                  : p.endsWith('/illustration') ||
+                  : routeHead === 'illustration' ||
+                      routeHead === 'illustration.html' ||
+                      p.endsWith('/illustration') ||
                       p.endsWith('/illustration.html') ||
+                      /\/illustration(\/|$)/i.test(p) ||
                       h === 'illustration' ||
                       h === 'space-illustration'
                     ? 'illustration'
