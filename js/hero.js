@@ -38,8 +38,12 @@ export function initHero() {
   const viewport = document.getElementById('hero-masonry-viewport');
   const masonryTrack = document.getElementById('hero-masonry');
   const homeSpace = document.getElementById('space-home');
+  const masonryCols = masonryTrack
+    ? Array.from(masonryTrack.querySelectorAll('.hero-masonry__col'))
+    : [];
 
   let computeMaxPan = () => {};
+  let resetPan = () => {};
 
   if (viewport && masonryTrack && homeSpace) {
     const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -49,17 +53,41 @@ export function initHero() {
     let currentX = 0;
     let rafId = null;
 
+    resetPan = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      maxPan = 0;
+      targetX = 0;
+      currentX = 0;
+      masonryTrack.style.transform = '';
+    };
+
     computeMaxPan = () => {
       if (window.innerWidth <= 768 || !hoverQuery.matches) {
-        maxPan = 0;
-        targetX = 0;
-        currentX = 0;
-        masonryTrack.style.transform = '';
+        resetPan();
+        return;
+      }
+
+      const col1 = masonryCols[0];
+      const col4 = masonryCols[3];
+      const hasEdgeCards = Boolean(
+        (col1 && col1.querySelector('.hero-card:not(.is-hidden)')) ||
+        (col4 && col4.querySelector('.hero-card:not(.is-hidden)'))
+      );
+
+      if (!hasEdgeCards) {
+        resetPan();
         return;
       }
 
       const overflow = masonryTrack.offsetWidth - viewport.clientWidth;
-      maxPan = overflow > 0 ? overflow / 2 + 24 : 0;
+      if (overflow > 0) {
+        maxPan = overflow / 2 + 24;
+      } else {
+        resetPan();
+      }
     };
 
     function tick() {
@@ -111,10 +139,74 @@ export function initHero() {
   const cards = Array.from(heroSection.querySelectorAll('.hero-card'));
   const filterButtons = Array.from(document.querySelectorAll('[data-filter]'));
 
+  // Snapshot original column placement and visual reading order once at initialization
+  const homeSlots = cards.map((card) => ({
+    card,
+    parent: card.parentElement,
+    order: Number.parseInt(card.style.getPropertyValue('--card-i') || '0', 10) || 0,
+  }));
+
+  function arrangeColumnsForVisibleCards(filter) {
+    if (masonryCols.length < 4) return;
+
+    if (filter === 'all') {
+      homeSlots.forEach(({ card, parent }) => {
+        if (parent) {
+          parent.appendChild(card);
+        }
+      });
+      return;
+    }
+
+    const visibleEntries = homeSlots.filter(
+      ({ card }) => !card.classList.contains('is-hidden')
+    );
+
+    // If all cards match (e.g. DEV currently includes every project), keep the curated home masonry layout
+    if (visibleEntries.length === homeSlots.length) {
+      homeSlots.forEach(({ card, parent }) => {
+        if (parent) {
+          parent.appendChild(card);
+        }
+      });
+      return;
+    }
+
+    const sortedVisible = [...visibleEntries].sort((a, b) => a.order - b.order);
+    const isMobile = window.innerWidth <= 768;
+
+    let targetCols;
+    if (isMobile) {
+      targetCols = [masonryCols[0], masonryCols[1]];
+    } else if (sortedVisible.length <= 2) {
+      targetCols = [masonryCols[1], masonryCols[2]];
+    } else if (sortedVisible.length === 3) {
+      targetCols = [masonryCols[0], masonryCols[1], masonryCols[2]];
+    } else {
+      targetCols = masonryCols;
+    }
+
+    sortedVisible.forEach(({ card }, idx) => {
+      const col = targetCols[idx % targetCols.length];
+      if (col) {
+        col.appendChild(card);
+      }
+    });
+
+    // Keep hidden cards parked at the end of their home columns
+    homeSlots.forEach(({ card, parent }) => {
+      if (card.classList.contains('is-hidden') && parent) {
+        parent.appendChild(card);
+      }
+    });
+  }
+
   if (filterButtons.length > 0 && cards.length > 0) {
     let activeFilter = 'all';
     let filterTimer = null;
     let heightCleanupTimer = null;
+    let flipCleanupTimer = null;
+    let lastWasMobile = window.innerWidth <= 768;
 
     function cardMatchesFilter(card, filter) {
       if (filter === 'all') return true;
@@ -155,6 +247,11 @@ export function initHero() {
         heightCleanupTimer = null;
       }
 
+      if (flipCleanupTimer !== null) {
+        window.clearTimeout(flipCleanupTimer);
+        flipCleanupTimer = null;
+      }
+
       // If user is scrolled past the gallery into Contact, scroll smoothly back up to show results
       if (homeSpace && masonryTrack) {
         const galleryBottom = masonryTrack.offsetTop + masonryTrack.offsetHeight;
@@ -166,6 +263,7 @@ export function initHero() {
       // Clear any mid-flight FLIP transforms
       cards.forEach((card) => {
         card.classList.remove('is-flipping', 'is-entering-from');
+        card.style.transition = '';
         card.style.transform = '';
         card.style.removeProperty('--enter-i');
       });
@@ -198,7 +296,7 @@ export function initHero() {
       filterTimer = window.setTimeout(() => {
         filterTimer = null;
 
-        // First: capture current viewport height & staying card positions before layout change
+        // First: capture current viewport height & staying card positions BEFORE DOM column move
         const startHeight = viewport ? viewport.getBoundingClientRect().height : 0;
         if (viewport && !reducedMotionQuery.matches) {
           viewport.style.transition = 'none';
@@ -225,9 +323,14 @@ export function initHero() {
           }
         });
 
+        // Place visible cards side-by-side across masonry columns (and restore home slots on All)
+        arrangeColumnsForVisibleCards(nextFilter);
+        computeMaxPan();
+
         const endHeight = masonryTrack ? masonryTrack.getBoundingClientRect().height : 0;
 
-        // Last + Invert: keep staying cards visually in place before animating
+        // Invert: disable transitions and lock staying cards visually at their exact previous spot
+        const movedCards = [];
         if (!reducedMotionQuery.matches) {
           stayingCards.forEach((card) => {
             const first = firstRects.get(card);
@@ -236,48 +339,54 @@ export function initHero() {
             const dx = first.left - last.left;
             const dy = first.top - last.top;
             if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-              card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+              card.style.transition = 'none';
+              card.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+              movedCards.push(card);
             }
           });
+          // Flush layout so every DOM-moved card commits its inverted transform before animating
+          if (masonryTrack) {
+            void masonryTrack.offsetHeight;
+          }
         }
 
-        // Play FLIP + smooth height transition so Contact below glides cleanly
+        // Play: wait one paint frame so the browser starts from the committed inverted position
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             if (viewport && !reducedMotionQuery.matches) {
               if (Math.abs(endHeight - startHeight) > 0.5) {
-                viewport.style.transition = 'height 560ms cubic-bezier(0.16, 1, 0.3, 1)';
+                viewport.style.transition = 'height 880ms cubic-bezier(0.22, 1, 0.36, 1)';
                 viewport.style.height = `${endHeight}px`;
 
                 heightCleanupTimer = window.setTimeout(() => {
                   viewport.style.height = '';
                   viewport.style.transition = '';
                   heightCleanupTimer = null;
-                }, 580);
+                }, 900);
               } else {
                 viewport.style.height = '';
                 viewport.style.transition = '';
               }
             }
 
-            stayingCards.forEach((card) => {
-              if (card.style.transform) {
-                card.classList.add('is-flipping');
-                card.style.transform = '';
-              }
+            movedCards.forEach((card) => {
+              card.style.transition = '';
+              card.classList.add('is-flipping');
+              card.style.transform = '';
             });
 
             enteringCards.forEach((card) => {
               card.classList.remove('is-entering-from');
             });
 
-            window.setTimeout(() => {
-              stayingCards.forEach((card) => card.classList.remove('is-flipping'));
-            }, 500);
+            if (movedCards.length > 0) {
+              flipCleanupTimer = window.setTimeout(() => {
+                movedCards.forEach((card) => card.classList.remove('is-flipping'));
+                flipCleanupTimer = null;
+              }, 900);
+            }
           });
         });
-
-        computeMaxPan();
       }, exitDelay);
     }
 
@@ -285,6 +394,17 @@ export function initHero() {
       button.addEventListener('click', () => {
         applyFilter(button.getAttribute('data-filter'));
       });
+    });
+
+    window.addEventListener('resize', () => {
+      const isNowMobile = window.innerWidth <= 768;
+      if (isNowMobile !== lastWasMobile) {
+        lastWasMobile = isNowMobile;
+        if (activeFilter !== 'all') {
+          arrangeColumnsForVisibleCards(activeFilter);
+          computeMaxPan();
+        }
+      }
     });
   }
 
@@ -314,7 +434,8 @@ export function initHero() {
       const masonryRect = viewport ? viewport.getBoundingClientRect() : null;
       const colSelector = side === 'left' ? '.hero-masonry__col--1' : '.hero-masonry__col--4';
       const col = heroSection.querySelector(colSelector);
-      const colTop = col ? col.getBoundingClientRect().top : Infinity;
+      const colHasCards = Boolean(col && col.querySelector('.hero-card:not(.is-hidden)'));
+      const colTop = col && colHasCards ? col.getBoundingClientRect().top : Infinity;
       const cutoffY = masonryRect
         ? Math.min(colTop, masonryRect.top + (side === 'left' ? 24 : 8))
         : window.innerHeight - 24;
