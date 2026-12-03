@@ -2447,7 +2447,7 @@ button *,
 
 .hero-lightbox.is-project-sheet {
   display: block;
-  padding: 0 0 clamp(64px, 9vh, 96px);
+  padding: 0 0 clamp(96px, 14vh, 136px);
   background: transparent;
 }
 
@@ -2463,28 +2463,58 @@ button *,
   color: #ffffff;
 }
 
-.hero-lightbox__sheet-header {
-  position: sticky;
-  top: 0;
+.hero-lightbox__sheet-brand-bar {
+  position: fixed;
+  left: clamp(20px, 4vw, 56px);
+  bottom: clamp(18px, 3vh, 28px);
   z-index: 62;
-  width: 100%;
-  background-color: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  width: auto;
+  background: transparent;
   border: none;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.hero-lightbox__sheet-header.has-bg {
-  background-color: rgba(16, 18, 27, 0.56);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+.hero-lightbox__sheet-brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.hero-lightbox__sheet-brand {
+  display: block;
+  width: clamp(144px, 15.5vw, 196px);
+  height: auto;
+  aspect-ratio: 1635 / 117;
+  object-fit: contain;
+  filter: brightness(0) invert(1) drop-shadow(0 1px 6px rgba(8, 9, 13, 0.72));
+  user-select: none;
+  pointer-events: none;
+}
+
+.hero-lightbox__sheet-tagline {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.62rem, 0.76vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 6px rgba(8, 9, 13, 0.72);
+  line-height: 1.2;
+}
+
+.hero-lightbox__sheet-header {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background-color: transparent;
+  border: none;
 }
 
 .hero-lightbox__sheet-header-inner {
   max-width: 1220px;
   margin: 0 auto;
-  padding: clamp(20px, 3vh, 30px) clamp(64px, 6vw, 84px) clamp(18px, 2.5vh, 26px) clamp(20px, 4vw, 56px);
+  padding: clamp(28px, 4.5vh, 48px) clamp(64px, 6vw, 84px) clamp(18px, 2.5vh, 26px) clamp(20px, 4vw, 56px);
 }
 
 .hero-lightbox__sheet-title {
@@ -2577,7 +2607,7 @@ button *,
 
 .hero-lightbox__details {
   position: sticky;
-  top: clamp(104px, 14vh, 132px);
+  top: clamp(28px, 4.5vh, 48px);
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -2905,6 +2935,53 @@ button *,
   line-height: 1.2;
 }
 
+.hero-lightbox__illus-corner {
+  position: fixed;
+  right: 15%;
+  bottom: 0;
+  z-index: 61;
+  width: min(240px, 34vw);
+  height: auto;
+  transform-origin: 50% 100%;
+  transform: translate3d(0, 105%, 0);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 280ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 200ms ease,
+    filter 200ms ease;
+}
+
+.hero-lightbox__illus-corner.is-visible {
+  transform: translate3d(0, 0, 0);
+  animation: illusCornerBounce 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-lightbox__illus-corner[hidden] {
+  display: none;
+}
+
+@keyframes illusCornerBounce {
+  0% {
+    transform: translate3d(0, 105%, 0) scaleX(0.96) scaleY(1.04);
+  }
+  54% {
+    transform: translate3d(0, 0, 0) scaleX(0.95) scaleY(1.08);
+  }
+  74% {
+    transform: translate3d(0, 0, 0) scaleX(1.03) scaleY(0.95);
+  }
+  88% {
+    transform: translate3d(0, 0, 0) scaleX(0.99) scaleY(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+}
+
 .hero-lightbox__illus-body {
   position: relative;
   z-index: 1;
@@ -2962,19 +3039,18 @@ button *,
   margin-top: 20px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   align-self: flex-start;
-  gap: 10px;
-  padding: 12px 20px;
-  border: 1.5px solid #141414;
+  gap: 6px;
+  padding: 0;
+  border: none;
   background-color: transparent;
   color: #141414;
   font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  transition: background-color 180ms ease, color 180ms ease, opacity 180ms ease;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  transition: opacity 180ms ease;
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M18.5 18.5L3.5 3.5M3.5 3.5H14M3.5 3.5V14' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18.5 18.5L3.5 3.5M3.5 3.5H14M3.5 3.5V14' stroke='%23111111' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, pointer;
 }
 
@@ -2984,8 +3060,9 @@ button *,
 
 .hero-lightbox__illus-cta:hover,
 .hero-lightbox__illus-cta:focus-visible {
-  background-color: #141414;
-  color: #ffffff;
+  background-color: transparent;
+  color: #141414;
+  opacity: 0.6;
   outline: none;
 }
 
@@ -3187,7 +3264,7 @@ button *,
   width: 100%;
   height: auto;
   background-color: transparent;
-  box-shadow: 0 18px 46px rgba(17, 15, 12, 0.13);
+  box-shadow: none;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -3205,6 +3282,54 @@ button *,
   box-shadow: none;
 }
 
+.hero-lightbox__illus-piece-logo {
+  display: block;
+  width: var(--illus-logo-w, 66%);
+  max-width: 100%;
+  height: auto;
+  margin: var(--illus-logo-mt, 4px) auto 0;
+  transform: translateX(var(--illus-logo-ox, 0));
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  transition: opacity 200ms ease, filter 200ms ease;
+}
+
+.hero-lightbox__illus-piece-cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: #141414;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  pointer-events: auto;
+  transition: opacity 180ms ease;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M18.5 18.5L3.5 3.5M3.5 3.5H14M3.5 3.5V14' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18.5 18.5L3.5 3.5M3.5 3.5H14M3.5 3.5V14' stroke='%23111111' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, pointer;
+}
+
+.hero-lightbox__illus-piece-cta:hover,
+.hero-lightbox__illus-piece-cta:focus-visible {
+  background-color: transparent;
+  color: #141414;
+  opacity: 0.6;
+  outline: none;
+}
+
+.hero-lightbox__illus-piece-cta:hover .hero-lightbox__link-arrow,
+.hero-lightbox__illus-piece-cta:focus-visible .hero-lightbox__link-arrow {
+  transform: translate(2px, -2px);
+}
+
 .hero-lightbox.is-illustration-sheet,
 .hero-lightbox.is-illustration-sheet .hero-lightbox__illus {
   user-select: none;
@@ -3213,6 +3338,8 @@ button *,
 }
 
 .hero-lightbox.is-illustration-sheet.is-protected-obscured .hero-lightbox__illus-img,
+.hero-lightbox.is-illustration-sheet.is-protected-obscured .hero-lightbox__illus-piece-logo,
+.hero-lightbox.is-illustration-sheet.is-protected-obscured .hero-lightbox__illus-corner,
 .hero-lightbox.is-illustration-sheet.is-protected-obscured .hero-lightbox__illus-piece-bg,
 .hero-lightbox.is-illustration-sheet.is-protected-obscured .hero-lightbox__illus-sketch {
   opacity: 0 !important;
@@ -4056,13 +4183,30 @@ button *,
     padding: 58px 14px 28px;
   }
 
-  .hero-lightbox.is-project-sheet,
   .hero-lightbox.is-illustration-sheet {
     padding: 0 0 48px;
   }
 
+  .hero-lightbox.is-project-sheet {
+    padding: 0 0 88px;
+  }
+
   .hero-lightbox__sheet-header-inner {
-    padding: 16px 56px 14px 14px;
+    padding: 20px 56px 14px 14px;
+  }
+
+  .hero-lightbox__sheet-brand-bar {
+    left: 14px;
+    bottom: 14px;
+  }
+
+  .hero-lightbox__sheet-brand {
+    width: clamp(112px, 30vw, 148px);
+  }
+
+  .hero-lightbox__sheet-tagline {
+    font-size: 0.54rem;
+    letter-spacing: 0.06em;
   }
 
   .hero-lightbox__illus-header {
@@ -4305,6 +4449,7 @@ button *,
   .illustration-card img,
   .hero-lightbox,
   .hero-lightbox__img,
+  .hero-lightbox__illus-corner,
   .hero-card-tooltip,
   .hero-side-link,
   .hero-halftone,
@@ -4325,5 +4470,9 @@ button *,
   .spaces-track[data-active-space="writing"] .space--writing {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .hero-lightbox__illus-corner.is-visible {
+    animation: none !important;
   }
 }

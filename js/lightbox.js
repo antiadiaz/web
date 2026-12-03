@@ -20,7 +20,6 @@ let lightboxLink = null;
 let lightboxClose = null;
 
 let lightboxSheet = null;
-let sheetHeader = null;
 let sheetTitle = null;
 let sheetMediaStack = null;
 let sheetDesc = null;
@@ -40,6 +39,7 @@ let illusMedia = null;
 let illusSections = null;
 let illusDesc = null;
 let illusLink = null;
+let illusCorner = null;
 
 let cardTooltip = null;
 
@@ -175,7 +175,6 @@ function ensureDOMRefs() {
   lightboxClose = document.getElementById('hero-lightbox-close');
 
   lightboxSheet = document.getElementById('hero-lightbox-sheet');
-  sheetHeader = lightboxSheet ? lightboxSheet.querySelector('.hero-lightbox__sheet-header') : null;
   sheetTitle = document.getElementById('hero-lightbox-sheet-title');
   sheetMediaStack = document.getElementById('hero-lightbox-media-stack');
   sheetDesc = document.getElementById('hero-lightbox-sheet-desc');
@@ -195,6 +194,7 @@ function ensureDOMRefs() {
   illusSections = document.getElementById('hero-lightbox-illus-sections');
   illusDesc = document.getElementById('hero-lightbox-illus-desc');
   illusLink = document.getElementById('hero-lightbox-illus-link');
+  illusCorner = document.getElementById('hero-lightbox-illus-corner');
 
   cardTooltip = document.getElementById('hero-card-tooltip');
 }
@@ -412,14 +412,6 @@ function getCardSketches(card) {
   return [];
 }
 
-function syncSheetHeaderScrollState() {
-  if (!lightbox) return;
-  const scrolled = lightbox.scrollTop > 16;
-  if (sheetHeader) {
-    sheetHeader.classList.toggle('has-bg', currentMode === 'slides' && scrolled);
-  }
-}
-
 function populateProjectSheet(card, slides) {
   if (!lightboxSheet) return;
 
@@ -603,6 +595,21 @@ function scheduleIllusBackdropParallax(immediate = false) {
   if (illusParallaxRafId === null) {
     illusParallaxRafId = requestAnimationFrame(tickIllusParallax);
   }
+}
+
+function syncIllusCornerScrollState() {
+  if (!lightbox || !illusCorner || illusCorner.hidden || !isIllustrationSheetOpen()) {
+    return;
+  }
+  const totalHeight = lightbox.scrollHeight || 0;
+  const viewportHeight = lightbox.clientHeight || window.innerHeight || 0;
+  const maxScroll = Math.max(0, totalHeight - viewportHeight);
+  if (totalHeight <= 0 || maxScroll <= 0) {
+    illusCorner.classList.remove('is-visible');
+    return;
+  }
+  const threshold = Math.min(totalHeight * 0.35, maxScroll * 0.85);
+  illusCorner.classList.toggle('is-visible', lightbox.scrollTop >= threshold);
 }
 
 function populateIllustrationSheet(card, slides) {
@@ -797,6 +804,58 @@ function populateIllustrationSheet(card, slides) {
       img.referrerPolicy = 'no-referrer';
       figure.appendChild(img);
 
+      if (slide.brandMark && slide.brandMark.src) {
+        const brandImg = document.createElement('img');
+        brandImg.className = 'hero-lightbox__illus-piece-logo';
+        brandImg.src = slide.brandMark.src;
+        brandImg.alt = slide.brandMark.alt || '';
+        brandImg.draggable = false;
+        brandImg.loading = sectionOffset === 0 && index === 0 ? 'eager' : 'lazy';
+        brandImg.decoding = 'async';
+        brandImg.referrerPolicy = 'no-referrer';
+        if (slide.brandMark.w) {
+          brandImg.style.setProperty('--illus-logo-w', slide.brandMark.w);
+        }
+        if (slide.brandMark.mt) {
+          brandImg.style.setProperty('--illus-logo-mt', slide.brandMark.mt);
+        }
+        if (slide.brandMark.offsetX) {
+          brandImg.style.setProperty('--illus-logo-ox', slide.brandMark.offsetX);
+        }
+        figure.appendChild(brandImg);
+      }
+
+      if (slide.link && slide.link.url) {
+        const cta = document.createElement('a');
+        cta.className = 'hero-lightbox__illus-piece-cta';
+        cta.href = slide.link.url;
+        cta.target = '_blank';
+        cta.rel = 'noopener noreferrer';
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = slide.link.label || 'View project';
+        cta.appendChild(labelSpan);
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const arrowSvg = document.createElementNS(svgNS, 'svg');
+        arrowSvg.setAttribute('class', 'hero-lightbox__link-arrow');
+        arrowSvg.setAttribute('width', '13');
+        arrowSvg.setAttribute('height', '13');
+        arrowSvg.setAttribute('viewBox', '0 0 16 16');
+        arrowSvg.setAttribute('fill', 'none');
+        arrowSvg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '1.5');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        arrowSvg.appendChild(path);
+        cta.appendChild(arrowSvg);
+
+        figure.appendChild(cta);
+      }
+
       return figure;
     };
 
@@ -859,12 +918,29 @@ function populateIllustrationSheet(card, slides) {
   }
 
   if (illusLink) {
+    const urlLabel = card.getAttribute('data-url-label') || 'View project';
+    const labelEl = illusLink.querySelector('span');
+    if (labelEl) {
+      labelEl.textContent = urlLabel;
+    }
     if (url) {
       illusLink.href = url;
       illusLink.hidden = false;
     } else {
       illusLink.removeAttribute('href');
       illusLink.hidden = true;
+    }
+  }
+
+  if (illusCorner) {
+    illusCorner.classList.remove('is-visible');
+    const cornerSrc = card.getAttribute('data-corner-graphic') || '';
+    if (cornerSrc) {
+      illusCorner.src = cornerSrc;
+      illusCorner.hidden = false;
+    } else {
+      illusCorner.removeAttribute('src');
+      illusCorner.hidden = true;
     }
   }
 
@@ -1071,12 +1147,12 @@ function openLightboxForCard(
 
   lightbox.hidden = false;
   lightbox.scrollTop = 0;
-  syncSheetHeaderScrollState();
   scheduleIllusBackdropParallax(true);
+  syncIllusCornerScrollState();
   requestAnimationFrame(() => {
     lightbox.scrollTop = 0;
-    syncSheetHeaderScrollState();
     scheduleIllusBackdropParallax(true);
+    syncIllusCornerScrollState();
     lightbox.classList.add('is-open');
   });
   if (lightboxClose) {
@@ -1144,9 +1220,6 @@ export function closeLightbox({ updateUrl = true } = {}) {
       lightboxImg.classList.remove('is-fading');
       lightboxImg.removeAttribute('src');
     }
-    if (sheetHeader) {
-      sheetHeader.classList.remove('has-bg');
-    }
     if (sheetMediaStack) {
       sheetMediaStack.textContent = '';
     }
@@ -1163,6 +1236,11 @@ export function closeLightbox({ updateUrl = true } = {}) {
     if (illusSections) {
       illusSections.textContent = '';
       illusSections.hidden = true;
+    }
+    if (illusCorner) {
+      illusCorner.classList.remove('is-visible');
+      illusCorner.hidden = true;
+      illusCorner.removeAttribute('src');
     }
     currentSlides = [];
     currentCollectionCards = [];
@@ -1182,8 +1260,8 @@ function initGlobalListeners() {
   lightbox.addEventListener(
     'scroll',
     () => {
-      syncSheetHeaderScrollState();
       scheduleIllusBackdropParallax(false);
+      syncIllusCornerScrollState();
     },
     { passive: true }
   );
@@ -1192,6 +1270,7 @@ function initGlobalListeners() {
     'resize',
     () => {
       scheduleIllusBackdropParallax(true);
+      syncIllusCornerScrollState();
     },
     { passive: true }
   );
